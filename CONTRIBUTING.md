@@ -23,3 +23,7 @@ You do **not** need to know Git or JSON:
    pnpm build
    ```
 3. Keep Core Loops focused (typically 3–7 key nodes) and cite primary sources (official pages, wikis, playtest observations, or GDC/design teardowns).
+
+## 3. Licensing / 贡献授权说明
+
+By submitting a contribution to this repository, you agree that code contributions are licensed under **GNU AGPL-3.0** ([LICENSE](./LICENSE)) and game breakdown content under `content/games/` is licensed under **CC BY-NC-SA 4.0** ([CONTENT-LICENSE.md](./CONTENT-LICENSE.md)).

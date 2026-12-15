@@ -62,10 +62,11 @@ content/games/<game-id>/
 - **不熟悉 Git**：直接通过仓库 Issues 里的「投稿新游戏循环」或「认领核验 / 纠错」表单提交。
 - **熟悉 Git**：按上述目录结构添加或修改游戏数据，本地运行 `pnpm validate:content && pnpm test` 通过后提交 PR。
 
-## 开源协议
+## 许可协议与商业授权
 
-- 站点代码与脚本采用 **MIT License**（见 [LICENSE](./LICENSE)）。
-- `content/games/` 下的游戏循环拆解与原创笔记采用 **CC BY-SA 4.0** 协议共享。
+- **站点代码与脚本**（`src/`、`scripts/`、`schemas/`）：采用 **AGPL-3.0** 协议（见 [LICENSE](./LICENSE)）。
+- **游戏循环拆解内容与原创笔记**（`content/games/`）：采用 **CC BY-NC-SA 4.0** 协议（署名-非商业性使用-相同方式共享），详细使用边界与商业授权说明见 [CONTENT-LICENSE.md](./CONTENT-LICENSE.md)。
+- 欢迎游戏策划、产品经理与开发者在个人学习与日常团队研发中免费查阅参考；如需用于付费课程、商业产品/SaaS、商用数据集或商业竞品站，请联系维护者获取书面商业授权。
 
 ---
 
@@ -97,4 +98,7 @@ pnpm build              # Static production build
 
 ### Contributing & License
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for both non-Git Issue form submissions and Pull Request guidelines. Code is licensed under **MIT** ([LICENSE](./LICENSE)); original game loop teardowns under `content/games/` are licensed under **CC BY-SA 4.0**.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for both non-Git Issue form submissions and Pull Request guidelines.
+
+- **Code** (`src/`, `scripts/`, `schemas/`): **GNU AGPL-3.0** ([LICENSE](./LICENSE)).
+- **Content** (`content/games/`): **CC BY-NC-SA 4.0** ([CONTENT-LICENSE.md](./CONTENT-LICENSE.md)). Free for personal study, non-profit sharing with attribution, and daily reference by game teams; commercial redistribution, paid products/courses, or commercial licensing requires prior written authorization.

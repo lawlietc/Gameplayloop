@@ -9,7 +9,6 @@ export interface UiDictionary {
   siteName: string;
   tagline: string;
   navCatalog: string;
-  navBadge: string;
   heroEyebrow: string;
   heroTitle: string;
   switchLocaleLabel: string;
@@ -57,9 +56,8 @@ export const zh: UiDictionary = {
   siteName: 'GameplayLoops',
   tagline: '面向游戏策划与产品经理的结构化游戏玩法循环拆解知识库',
   navCatalog: '游戏目录',
-  navBadge: 'SYS',
   heroEyebrow: 'GAME SYSTEMS // CORE & META LOOP ARCHIVE',
-  heroTitle: '游戏循环蓝图库',
+  heroTitle: '游戏循环数据库',
   switchLocaleLabel: 'EN',
   themeDarkLabel: '暗色',
   themeLightLabel: '亮色',
@@ -131,5 +129,5 @@ export const zh: UiDictionary = {
     repo: '开源代码',
   },
   noCoverBadge: 'LOOP STUDY',
-  footerNote: 'Git-as-CMS 开源游戏玩法循环拆解知识库 · Scheme 2B 多语言架构',
+  footerNote: 'GameplayLoops · 代码 AGPL-3.0 / 内容 CC BY-NC-SA 4.0（商用需授权）',
 };

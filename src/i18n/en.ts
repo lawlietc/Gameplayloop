@@ -4,9 +4,8 @@ export const en: UiDictionary = {
   siteName: 'GameplayLoops',
   tagline: 'Structured Core Loop & Meta Loop teardown archive for game designers and PMs',
   navCatalog: 'Catalog',
-  navBadge: 'SYS',
   heroEyebrow: 'GAME SYSTEMS // CORE & META LOOP ARCHIVE',
-  heroTitle: 'Gameplay Loop Blueprint Index',
+  heroTitle: 'Gameplay Loop Database',
   switchLocaleLabel: '中文',
   themeDarkLabel: 'Dark',
   themeLightLabel: 'Light',
@@ -78,5 +77,5 @@ export const en: UiDictionary = {
     repo: 'Source Repo',
   },
   noCoverBadge: 'LOOP STUDY',
-  footerNote: 'Open Git-as-CMS Gameplay Loop Knowledge Base · Scheme 2B Multilingual Architecture',
+  footerNote: 'GameplayLoops · Code: AGPL-3.0 / Content: CC BY-NC-SA 4.0 (Commercial License Required)',
 };
