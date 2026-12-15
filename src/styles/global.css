@@ -1,0 +1,368 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0a0d12;
+  --bg-surface: #12161f;
+  --bg-elevated: #171d29;
+  --bg-subtle: #0e121a;
+  --bg-header: rgba(10, 13, 18, 0.86);
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --border-hud: rgba(56, 189, 248, 0.42);
+  --text-primary: #eef2f7;
+  --text-secondary: #98a4b7;
+  --text-muted: #657287;
+  --accent-primary: #38bdf8;
+  --accent-primary-soft: rgba(56, 189, 248, 0.12);
+  --accent-gold: #f5b942;
+  --btn-bg: #eef2f7;
+  --btn-text: #0a0d12;
+  --btn-hover: #ffffff;
+  --grid-dot: rgba(148, 163, 184, 0.16);
+  --stage-glow: radial-gradient(60% 42% at 50% 0%, rgba(56, 189, 248, 0.085), transparent 72%);
+  --orbit-ring: rgba(56, 189, 248, 0.22);
+  --orbit-ring-inner: rgba(148, 163, 184, 0.12);
+  --hub-bg: rgba(12, 16, 24, 0.92);
+  --card-shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.36);
+
+  /* Verification badges */
+  --badge-draft-bg: rgba(245, 185, 66, 0.12);
+  --badge-draft-border: rgba(245, 185, 66, 0.34);
+  --badge-draft-text: #f7c966;
+  --badge-community-bg: rgba(56, 189, 248, 0.12);
+  --badge-community-border: rgba(56, 189, 248, 0.34);
+  --badge-community-text: #7dd3fc;
+  --badge-verified-bg: rgba(52, 211, 153, 0.12);
+  --badge-verified-border: rgba(52, 211, 153, 0.34);
+  --badge-verified-text: #6ee7b7;
+
+  /* Monetization chip */
+  --chip-monet-bg: rgba(167, 139, 250, 0.12);
+  --chip-monet-border: rgba(167, 139, 250, 0.3);
+  --chip-monet-text: #c4b5fd;
+
+  /* 7 Modern Game Loop Node Palettes (Blueprint Dark) */
+  --node-action-accent: #38bdf8;
+  --node-action-bg: rgba(17, 29, 44, 0.94);
+  --node-action-border: rgba(56, 189, 248, 0.34);
+  --node-action-text: #7dd3fc;
+  --node-action-badge: rgba(56, 189, 248, 0.14);
+
+  --node-decision-accent: #f5b942;
+  --node-decision-bg: rgba(38, 29, 14, 0.94);
+  --node-decision-border: rgba(245, 185, 66, 0.34);
+  --node-decision-text: #fcd36a;
+  --node-decision-badge: rgba(245, 185, 66, 0.14);
+
+  --node-challenge-accent: #fb7185;
+  --node-challenge-bg: rgba(41, 18, 25, 0.94);
+  --node-challenge-border: rgba(251, 113, 133, 0.36);
+  --node-challenge-text: #fda4af;
+  --node-challenge-badge: rgba(251, 113, 133, 0.14);
+
+  --node-reward-accent: #34d399;
+  --node-reward-bg: rgba(14, 34, 28, 0.94);
+  --node-reward-border: rgba(52, 211, 153, 0.34);
+  --node-reward-text: #6ee7b7;
+  --node-reward-badge: rgba(52, 211, 153, 0.14);
+
+  --node-progression-accent: #a78bfa;
+  --node-progression-bg: rgba(28, 21, 46, 0.94);
+  --node-progression-border: rgba(167, 139, 250, 0.36);
+  --node-progression-text: #c4b5fd;
+  --node-progression-badge: rgba(167, 139, 250, 0.15);
+
+  --node-social-accent: #2dd4bf;
+  --node-social-bg: rgba(13, 34, 35, 0.94);
+  --node-social-border: rgba(45, 212, 191, 0.34);
+  --node-social-text: #5eead4;
+  --node-social-badge: rgba(45, 212, 191, 0.14);
+
+  --node-trigger-accent: #fb923c;
+  --node-trigger-bg: rgba(41, 24, 14, 0.94);
+  --node-trigger-border: rgba(251, 146, 60, 0.36);
+  --node-trigger-text: #fdba74;
+  --node-trigger-badge: rgba(251, 146, 60, 0.14);
+
+  /* 3 Semantic Edge Palettes */
+  --edge-flow-stroke: #7c93b0;
+  --edge-flow-label-bg: #121824;
+  --edge-flow-label-text: #cbd5e1;
+
+  --edge-feedback-stroke: #34d399;
+  --edge-feedback-label-bg: #0f241e;
+  --edge-feedback-label-text: #6ee7b7;
+
+  --edge-risk-stroke: #fb7185;
+  --edge-risk-label-bg: #29131a;
+  --edge-risk-label-text: #fda4af;
+
+  --font-display: 'Space Grotesk', 'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-sans: 'Space Grotesk', 'SF Pro Display', 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #f4f6f9;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8fafc;
+  --bg-subtle: #edf1f6;
+  --bg-header: rgba(244, 246, 249, 0.88);
+  --border-subtle: #dde3ec;
+  --border-strong: #c2ccd9;
+  --border-hud: rgba(2, 132, 199, 0.45);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent-primary: #0284c7;
+  --accent-primary-soft: rgba(2, 132, 199, 0.08);
+  --accent-gold: #b45309;
+  --btn-bg: #0f172a;
+  --btn-text: #ffffff;
+  --btn-hover: #1e293b;
+  --grid-dot: rgba(15, 23, 42, 0.14);
+  --stage-glow: radial-gradient(60% 42% at 50% 0%, rgba(2, 132, 199, 0.06), transparent 72%);
+  --orbit-ring: rgba(2, 132, 199, 0.24);
+  --orbit-ring-inner: rgba(15, 23, 42, 0.1);
+  --hub-bg: rgba(255, 255, 255, 0.94);
+  --card-shadow-hover: 0 8px 24px rgba(15, 23, 42, 0.08);
+
+  --badge-draft-bg: #fef7e0;
+  --badge-draft-border: #ead08c;
+  --badge-draft-text: #855500;
+  --badge-community-bg: #e6f4fe;
+  --badge-community-border: #b6d8f2;
+  --badge-community-text: #0c5d8e;
+  --badge-verified-bg: #e9f7f0;
+  --badge-verified-border: #b2dfc8;
+  --badge-verified-text: #16653d;
+
+  --chip-monet-bg: #f3effe;
+  --chip-monet-border: #d5c7f6;
+  --chip-monet-text: #5b3ca1;
+
+  --node-action-accent: #0284c7;
+  --node-action-bg: #f1f8fe;
+  --node-action-border: #b9dbf4;
+  --node-action-text: #0c4f78;
+  --node-action-badge: #dff0fc;
+
+  --node-decision-accent: #d97706;
+  --node-decision-bg: #fef9ea;
+  --node-decision-border: #edd395;
+  --node-decision-text: #834e00;
+  --node-decision-badge: #f9ecc4;
+
+  --node-challenge-accent: #e11d48;
+  --node-challenge-bg: #fef1f3;
+  --node-challenge-border: #f3c1cc;
+  --node-challenge-text: #991b38;
+  --node-challenge-badge: #fce0e6;
+
+  --node-reward-accent: #059669;
+  --node-reward-bg: #eff9f4;
+  --node-reward-border: #b8e2ce;
+  --node-reward-text: #146342;
+  --node-reward-badge: #daf2e6;
+
+  --node-progression-accent: #7c3aed;
+  --node-progression-bg: #f5f1fe;
+  --node-progression-border: #d5c6f7;
+  --node-progression-text: #52299e;
+  --node-progression-badge: #e9e0fb;
+
+  --node-social-accent: #0d9488;
+  --node-social-bg: #eefaf8;
+  --node-social-border: #b2e2dc;
+  --node-social-text: #115e59;
+  --node-social-badge: #d9f3ef;
+
+  --node-trigger-accent: #ea580c;
+  --node-trigger-bg: #fef4ec;
+  --node-trigger-border: #f2cab0;
+  --node-trigger-text: #9a3412;
+  --node-trigger-badge: #fce4d2;
+
+  --edge-flow-stroke: #64748b;
+  --edge-flow-label-bg: #ffffff;
+  --edge-flow-label-text: #334155;
+
+  --edge-feedback-stroke: #059669;
+  --edge-feedback-label-bg: #eff9f4;
+  --edge-feedback-label-text: #146342;
+
+  --edge-risk-stroke: #e11d48;
+  --edge-risk-label-bg: #fef1f3;
+  --edge-risk-label-text: #991b38;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  background-image: var(--stage-glow);
+  background-repeat: no-repeat;
+  color: var(--text-primary);
+  line-height: 1.65;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.font-mono-meta {
+  font-family: var(--font-mono);
+}
+
+/* Blueprint HUD corner-bracket frame */
+.hud-frame {
+  position: relative;
+}
+
+.hud-frame::before,
+.hud-frame::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  z-index: 2;
+  border-color: var(--border-hud);
+  transition: border-color 180ms ease;
+}
+
+.hud-frame::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--border-hud);
+  border-left: 2px solid var(--border-hud);
+  border-top-left-radius: 4px;
+}
+
+.hud-frame::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--border-hud);
+  border-right: 2px solid var(--border-hud);
+  border-bottom-right-radius: 4px;
+}
+
+/* Blueprint engineering grid background */
+.blueprint-grid {
+  background-image:
+    radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Teardown Markdown Prose */
+.editorial-prose h2 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.editorial-prose h2:first-child {
+  margin-top: 0;
+}
+
+.editorial-prose h3 {
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 1.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.editorial-prose p {
+  margin: 0.75rem 0;
+  color: var(--text-secondary);
+}
+
+.editorial-prose ul {
+  margin: 0.75rem 0 1.25rem 0;
+  padding-left: 1.25rem;
+  list-style-type: disc;
+}
+
+.editorial-prose li {
+  margin: 0.5rem 0;
+  color: var(--text-secondary);
+}
+
+.editorial-prose strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* React Flow Blueprint Dark/Light harmonization */
+.react-flow__attribution {
+  display: none;
+}
+
+.react-flow__controls {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background: var(--bg-surface) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  color: var(--text-secondary) !important;
+  fill: var(--text-secondary) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--bg-elevated) !important;
+  color: var(--text-primary) !important;
+  fill: var(--text-primary) !important;
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor;
+}
+
+@keyframes orbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orbit-ring-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbitSpin 48s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-ring-spin {
+    animation: none;
+  }
+  .react-flow__edge-path {
+    animation: none !important;
+  }
+}

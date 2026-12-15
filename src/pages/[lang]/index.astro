@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GameCatalog from '../../components/GameCatalog/GameCatalog';
+import { getDictionary, getOtherLocale } from '../../i18n';
+import { collectCatalogFacets, loadGames } from '../../lib/games';
+import { SUPPORTED_LOCALES, type SupportedLocale } from '../../lib/types';
+
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: SupportedLocale };
+const base = import.meta.env.BASE_URL;
+const dict = getDictionary(lang);
+const otherLocale = getOtherLocale(lang);
+const games = loadGames(lang, undefined, base);
+const facets = collectCatalogFacets(games);
+
+const catalogLabels = {
+  searchPlaceholder: dict.searchPlaceholder,
+  filterAll: dict.filterAll,
+  filterGenre: dict.filterGenre,
+  filterPlatform: dict.filterPlatform,
+  filterMonetization: dict.filterMonetization,
+  resetFilters: dict.resetFilters,
+  resultsCountTemplate: dict.resultsCountTemplate,
+  emptyStateTitle: dict.emptyStateTitle,
+  emptyStateDesc: dict.emptyStateDesc,
+  hasMetaLoop: dict.hasMetaLoop,
+  coreOnly: dict.coreOnly,
+  noCoverBadge: dict.noCoverBadge,
+  updatedLabel: dict.updatedLabel,
+  nodesUnit: dict.nodesUnit,
+  verification: dict.verification,
+};
+---
+
+<BaseLayout
+  locale={lang}
+  title={dict.navCatalog}
+  description={dict.tagline}
+  alternatePath={`${otherLocale}/`}
+>
+  <section
+    class="mb-10 border-b pb-9"
+    style="border-color: var(--border-subtle);"
+  >
+    <div
+      class="mb-3 inline-flex items-center gap-2 font-mono-meta text-[11px] uppercase tracking-[0.16em]"
+      style="color: var(--accent-primary);"
+    >
+      <span
+        class="inline-block h-1.5 w-1.5 rounded-full"
+        style="background-color: var(--accent-primary);"
+      ></span>
+      {dict.heroEyebrow}
+    </div>
+    <h1
+      class="font-display max-w-3xl text-3xl font-bold leading-tight sm:text-5xl"
+      style="color: var(--text-primary);"
+    >
+      {dict.heroTitle}
+    </h1>
+    <p
+      class="mt-4 max-w-2xl text-base leading-relaxed"
+      style="color: var(--text-secondary);"
+    >
+      {dict.tagline}
+    </p>
+  </section>
+
+  <GameCatalog
+    client:load
+    games={games}
+    locale={lang}
+    baseUrl={base}
+    facets={facets}
+    labels={catalogLabels}
+  />
+</BaseLayout>

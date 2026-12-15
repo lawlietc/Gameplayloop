@@ -1,0 +1,40 @@
+name: Submit a Game Loop / 投稿新游戏循环
+description: Propose a new game teardown without writing code or JSON / 无需懂 Git 与 JSON，填表提交新游戏拆解
+title: "[Game Submission] "
+labels: ["needs-triage", "submission"]
+body:
+  - type: input
+    id: title
+    attributes:
+      label: Game Title / 游戏名称（中英文皆可）
+      placeholder: e.g. Balatro / 小丑牌
+    validations:
+      required: true
+  - type: input
+    id: play_url
+    attributes:
+      label: Official or Playable URL / 官方或试玩链接
+      placeholder: https://...
+  - type: textarea
+    id: core_loop
+    attributes:
+      label: Core Loop Breakdown / 局内核心循环要点
+      description: List the 3–7 recurring steps players repeat inside a match or session.
+      placeholder: "1. Action -> 2. Reward -> 3. Decision -> 4. Challenge"
+    validations:
+      required: true
+  - type: textarea
+    id: meta_loop
+    attributes:
+      label: Meta Loop Breakdown / 局外成长或社交循环（无则留空）
+      placeholder: "Permanent upgrades, unlocks, social alliances, live-ops events..."
+  - type: textarea
+    id: notes
+    attributes:
+      label: Key Insights / 核心爽点、设计细节或流失点
+  - type: textarea
+    id: sources
+    attributes:
+      label: Reference Sources / 参考资料链接或试玩说明
+    validations:
+      required: true

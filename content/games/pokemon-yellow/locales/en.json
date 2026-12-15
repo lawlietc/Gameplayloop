@@ -1,0 +1,72 @@
+{
+  "title": "Pokémon Yellow: Special Pikachu Edition",
+  "summary": "An anime-inspired Generation I RPG built around a following partner Pikachu and the series' first friendship system, intertwining tactical capture/training loops with badge-gated exploration and physical Link Cable trading.",
+  "loops": {
+    "core": {
+      "title": "Core Loop",
+      "nodes": {
+        "explore": {
+          "label": "Explore Routes & Trigger Encounters",
+          "detail": "Traverse routes, tall grass, and caves to trigger wild encounters and trainer battles while partner Pikachu follows behind and builds friendship through steps."
+        },
+        "battle": {
+          "label": "Type-Matchup Turn-Based Battle",
+          "detail": "Manage HP, PP, and status effects using elemental matchups, choosing whether to knock out foes for XP or weaken them for capture."
+        },
+        "capture": {
+          "label": "Weaken & Capture Probability Check",
+          "detail": "Lower wild HP and apply status conditions before throwing Poké Balls, balancing catch odds against the risk of accidentally knocking out a rare spawn."
+        },
+        "grow": {
+          "label": "Earn XP, Money & Friendship",
+          "detail": "Battles award XP for level-ups, new moves, and evolutions alongside prize money, while adjusting partner Pikachu's unique 0–255 friendship meter."
+        },
+        "party": {
+          "label": "Manage Party, Supplies & TM/HMs",
+          "detail": "Heal at Pokémon Centers, restock Poké Balls and potions, and optimize a 6-slot team with complementary types and taught moves."
+        }
+      },
+      "edges": {
+        "explore-battle": "Wild / trainer encounter",
+        "battle-capture": "Weaken & throw ball (risk)",
+        "battle-grow": "Defeat for XP & cash",
+        "capture-party": "Add to party & Pokédex",
+        "grow-party": "Level up / evolve / bond",
+        "party-explore": "Push further along routes"
+      }
+    },
+    "meta": {
+      "title": "Meta & Social Loop",
+      "nodes": {
+        "gym": {
+          "label": "Challenge 8 Gyms & Team Rocket",
+          "detail": "Type-specialized Gym Leaders and Team Rocket plot points act as milestone checks—starting with Brock's Rock/Ground team hard-countering starter Pikachu."
+        },
+        "badge": {
+          "label": "Earn Badges & Passive Stat Boosts",
+          "detail": "Badges unlock overworld HM usage, raise traded Pokémon obedience caps, and quietly grant ~10% Generation I stat boosts (Attack, Defense, Speed, Special)."
+        },
+        "hm_unlock": {
+          "label": "Unlock HM World Access & Starter Gifts",
+          "detail": "Field moves like Cut, Surf, and Strength clear Metroidvania-style world gates; Yellow also lets solo players receive all three Kanto starters via NPCs (including Bulbasaur once Pikachu's friendship reaches 147+)."
+        },
+        "link_trade": {
+          "label": "Link Cable Trading & Battling",
+          "detail": "Version-exclusive omissions and trade-only evolutions (Alakazam, Machamp, Golem, Gengar) drive players to connect physically with Red/Blue cartridges to complete all 151 entries."
+        },
+        "league": {
+          "label": "Conquer Elite Four & Champion",
+          "detail": "Collecting all 8 Badges opens Victory Road and the Indigo Plateau gauntlet, culminating in the Hall of Fame and post-game Pokédex completion."
+        }
+      },
+      "edges": {
+        "gym-badge": "Defeat Gym Leader",
+        "badge-hm": "Unlock field HMs & caps",
+        "hm-gym": "Open new regions & next Gym",
+        "hm-league": "Collect all 8 Badges",
+        "hm-trade": "Hit version / trade-evo gaps",
+        "trade-league": "Strengthen roster & Pokédex"
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://lawlietc.github.io/Gameplayloop/schemas/locale.schema.json",
+  "title": "GameplayLoops Per-Language Copy (Scheme 2B)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "summary", "loops"],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "loops": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["core"],
+      "properties": {
+        "core": {
+          "$ref": "#/definitions/localeLoop"
+        },
+        "meta": {
+          "oneOf": [
+            { "$ref": "#/definitions/localeLoop" },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  },
+  "definitions": {
+    "localeLoop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "nodes", "edges"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nodes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label"],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "edges": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

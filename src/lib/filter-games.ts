@@ -1,0 +1,61 @@
+import type { GameEntry, GameFilterQuery, MonetizationModel } from './types';
+
+export interface CatalogFacets {
+  genres: string[];
+  platforms: string[];
+  monetization: MonetizationModel[];
+}
+
+export function filterGames(games: GameEntry[], query: GameFilterQuery): GameEntry[] {
+  const searchTerm = query.search?.trim().toLowerCase() ?? '';
+  const genre = query.genre?.trim() ?? '';
+  const platform = query.platform?.trim() ?? '';
+  const monetization = query.monetization?.trim() ?? '';
+
+  return games.filter((game) => {
+    if (genre && !game.genres.includes(genre)) {
+      return false;
+    }
+    if (platform && !game.platforms.includes(platform)) {
+      return false;
+    }
+    if (monetization && !game.monetization.includes(monetization as MonetizationModel)) {
+      return false;
+    }
+    if (searchTerm) {
+      const haystack = [
+        game.id,
+        game.title,
+        ...game.allTitles,
+        game.summary,
+        ...game.allSummaries,
+        ...game.tags,
+        ...game.genres,
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (!haystack.includes(searchTerm)) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
+export function collectCatalogFacets(games: GameEntry[]): CatalogFacets {
+  const genres = new Set<string>();
+  const platforms = new Set<string>();
+  const monetization = new Set<MonetizationModel>();
+
+  for (const game of games) {
+    for (const g of game.genres) genres.add(g);
+    for (const p of game.platforms) platforms.add(p);
+    for (const m of game.monetization) monetization.add(m);
+  }
+
+  return {
+    genres: [...genres].sort((a, b) => a.localeCompare(b)),
+    platforms: [...platforms].sort((a, b) => a.localeCompare(b)),
+    monetization: [...monetization].sort((a, b) => a.localeCompare(b)),
+  };
+}

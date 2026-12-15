@@ -1,0 +1,66 @@
+{
+  "id": "pokemon-yellow",
+  "defaultLocale": "zh",
+  "genres": ["RPG", "Turn-Based", "Monster Taming", "Adventure"],
+  "platforms": ["Handheld"],
+  "monetization": ["Buy-to-Play"],
+  "tags": ["creature-collector", "type-matchup", "gym-progression", "pikachu-friendship", "link-cable-trade"],
+  "coreDrivers": ["collection", "progression", "strategy", "companionship", "social-exchange"],
+  "verification": "ai-draft",
+  "playUrl": null,
+  "cover": null,
+  "loops": {
+    "core": {
+      "nodes": [
+        { "id": "explore", "type": "action" },
+        { "id": "battle", "type": "decision" },
+        { "id": "capture", "type": "challenge" },
+        { "id": "grow", "type": "reward" },
+        { "id": "party", "type": "progression" }
+      ],
+      "edges": [
+        { "id": "explore-battle", "source": "explore", "target": "battle", "type": "flow" },
+        { "id": "battle-capture", "source": "battle", "target": "capture", "type": "risk" },
+        { "id": "battle-grow", "source": "battle", "target": "grow", "type": "flow" },
+        { "id": "capture-party", "source": "capture", "target": "party", "type": "feedback" },
+        { "id": "grow-party", "source": "grow", "target": "party", "type": "feedback" },
+        { "id": "party-explore", "source": "party", "target": "explore", "type": "flow" }
+      ]
+    },
+    "meta": {
+      "nodes": [
+        { "id": "gym", "type": "challenge" },
+        { "id": "badge", "type": "reward" },
+        { "id": "hm_unlock", "type": "progression" },
+        { "id": "link_trade", "type": "social" },
+        { "id": "league", "type": "challenge" }
+      ],
+      "edges": [
+        { "id": "gym-badge", "source": "gym", "target": "badge", "type": "flow" },
+        { "id": "badge-hm", "source": "badge", "target": "hm_unlock", "type": "feedback" },
+        { "id": "hm-gym", "source": "hm_unlock", "target": "gym", "type": "flow" },
+        { "id": "hm-league", "source": "hm_unlock", "target": "league", "type": "flow" },
+        { "id": "hm-trade", "source": "hm_unlock", "target": "link_trade", "type": "flow" },
+        { "id": "trade-league", "source": "link_trade", "target": "league", "type": "feedback" }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "title": "Bulbapedia: Pokémon Yellow Version",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Yellow_Version",
+      "type": "wiki"
+    },
+    {
+      "title": "Bulbapedia: Friendship Mechanics",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Friendship",
+      "type": "wiki"
+    },
+    {
+      "title": "Bulbapedia: Kanto Gym Badges",
+      "url": "https://bulbapedia.bulbagarden.net/wiki/Badge",
+      "type": "wiki"
+    }
+  ],
+  "updatedAt": "2026-12-12"
+}

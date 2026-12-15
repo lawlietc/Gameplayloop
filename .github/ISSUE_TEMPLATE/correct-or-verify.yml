@@ -1,0 +1,30 @@
+name: Verify or Correct a Game / 认领核验或纠错
+description: Verify an ai-draft entry, fix loop inaccuracies, or contribute screenshots / 核验 AI 初稿、修正节点或补充截图
+title: "[Verify / Fix] "
+labels: ["needs-triage", "verification"]
+body:
+  - type: input
+    id: game_id
+    attributes:
+      label: Game ID or Title / 目标游戏
+      placeholder: e.g. vampire-survivors / pokemon-yellow
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Contribution Type / 反馈类型
+      options:
+        - Playtest Verification (upgrade ai-draft to verified)
+        - Fix Loop Node or Edge
+        - Improve Translation (zh / en)
+        - Contribute Screenshots
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details / 具体修改建议或核验说明
+      placeholder: Describe what matches your real playtest and what should be adjusted.
+    validations:
+      required: true

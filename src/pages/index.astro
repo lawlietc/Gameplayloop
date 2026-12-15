@@ -1,0 +1,23 @@
+---
+import { withBase } from '../i18n';
+
+const zhHref = withBase('zh/');
+const enHref = withBase('en/');
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content={`0;url=${zhHref}`} />
+    <link rel="canonical" href={zhHref} />
+    <title>GameplayLoops</title>
+  </head>
+  <body style="font-family: sans-serif; padding: 3rem; color: #eef2f7; background: #0a0d12;">
+    <p>Redirecting to GameplayLoops...</p>
+    <p>
+      <a href={zhHref} style="color: #38bdf8;">中文版</a> /{' '}
+      <a href={enHref} style="color: #38bdf8;">English</a>
+    </p>
+  </body>
+</html>

@@ -1,0 +1,200 @@
+---
+import '../styles/global.css';
+import type { SupportedLocale } from '../lib/types';
+import { getDictionary, getOtherLocale, withBase } from '../i18n';
+
+interface Props {
+  locale: SupportedLocale;
+  title: string;
+  description?: string;
+  alternatePath: string;
+  compactTop?: boolean;
+}
+
+const { locale, title, description, alternatePath, compactTop = false } = Astro.props;
+const dict = getDictionary(locale);
+const otherLocale = getOtherLocale(locale);
+const homeHref = withBase(`${locale}/`);
+const altHref = withBase(alternatePath);
+---
+
+<!doctype html>
+<html lang={locale === 'zh' ? 'zh-CN' : 'en'} data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description ?? dict.tagline} />
+    <title>{title} — {dict.siteName}</title>
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('gameloop-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <header
+      class="sticky top-0 z-30 border-b backdrop-blur-md"
+      style="background-color: var(--bg-header); border-color: var(--border-subtle);"
+    >
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 sm:px-6">
+        <a
+          href={homeHref}
+          class="group flex items-center gap-3 no-underline"
+          style="color: var(--text-primary);"
+        >
+          <svg
+            width="26"
+            height="26"
+            viewBox="0 0 28 28"
+            fill="none"
+            aria-hidden="true"
+            class="transition-transform duration-300 group-hover:rotate-45"
+          >
+            <circle cx="14" cy="14" r="10.5" stroke="var(--accent-primary)" stroke-width="1.5" stroke-dasharray="4 3" />
+            <circle cx="14" cy="14" r="6" stroke="currentColor" stroke-width="1.75" />
+            <circle cx="14" cy="3.5" r="2.25" fill="var(--accent-primary)" />
+            <circle cx="20" cy="14" r="1.75" fill="var(--accent-gold)" />
+          </svg>
+          <span class="font-display text-lg font-bold tracking-tight">{dict.siteName}</span>
+          <span
+            class="hidden rounded border px-1.5 py-0.5 font-mono-meta text-[10px] font-medium uppercase tracking-widest sm:inline-block"
+            style="border-color: var(--border-hud); background-color: var(--accent-primary-soft); color: var(--accent-primary);"
+          >
+            {dict.navBadge}
+          </span>
+        </a>
+
+        <nav class="flex items-center gap-2.5 sm:gap-3">
+          <a
+            href={homeHref}
+            class="px-2 py-1 text-xs font-medium transition-opacity hover:opacity-100 sm:text-sm"
+            style="color: var(--text-secondary);"
+          >
+            {dict.navCatalog}
+          </a>
+
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label={dict.themeToggleAria}
+            data-dark-label={dict.themeDarkLabel}
+            data-light-label={dict.themeLightLabel}
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono-meta text-xs font-medium transition-colors"
+            style="border-color: var(--border-subtle); background-color: var(--bg-surface); color: var(--text-primary);"
+          >
+            <svg
+              class="theme-icon-sun hidden"
+              width="13"
+              height="13"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5" />
+              <path
+                d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5M3.4 3.4L4.5 4.5M11.5 11.5L12.6 12.6M12.6 3.4L11.5 4.5M4.5 11.5L3.4 12.6"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+              />
+            </svg>
+            <svg
+              class="theme-icon-moon"
+              width="13"
+              height="13"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8a5.5 5.5 0 1 0 7.4 7.4Z"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span class="theme-toggle-text hidden sm:inline">{dict.themeDarkLabel}</span>
+          </button>
+
+          <a
+            href={altHref}
+            hreflang={otherLocale === 'zh' ? 'zh-CN' : 'en'}
+            class="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono-meta text-xs font-medium transition-colors"
+            style="border-color: var(--border-subtle); background-color: var(--bg-surface); color: var(--text-primary);"
+          >
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.25" />
+              <ellipse cx="8" cy="8" rx="3" ry="6.5" stroke="currentColor" stroke-width="1.25" />
+              <line x1="1.75" y1="8" x2="14.25" y2="8" stroke="currentColor" stroke-width="1.25" />
+            </svg>
+            {dict.switchLocaleLabel}
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main
+      class={`mx-auto w-full max-w-6xl flex-1 px-5 sm:px-6 ${compactTop ? 'py-5 sm:py-6' : 'py-10 sm:py-14'}`}
+    >
+      <slot />
+    </main>
+
+    <footer
+      class="border-t"
+      style="border-color: var(--border-subtle); background-color: var(--bg-subtle);"
+    >
+      <div
+        class="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-7 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6"
+        style="color: var(--text-muted);"
+      >
+        <span>{dict.footerNote}</span>
+        <span class="font-mono-meta text-[11px]">Astro · React Flow · Cyclic Loop Engine</span>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        var sun = btn.querySelector('.theme-icon-sun');
+        var moon = btn.querySelector('.theme-icon-moon');
+        var label = btn.querySelector('.theme-toggle-text');
+
+        function syncButton(theme) {
+          var isDark = theme !== 'light';
+          if (sun) sun.classList.toggle('hidden', !isDark);
+          if (moon) moon.classList.toggle('hidden', isDark);
+          if (label) {
+            label.textContent = isDark
+              ? btn.getAttribute('data-light-label')
+              : btn.getAttribute('data-dark-label');
+          }
+        }
+
+        syncButton(document.documentElement.getAttribute('data-theme') || 'dark');
+
+        btn.addEventListener('click', function () {
+          var current = document.documentElement.getAttribute('data-theme') || 'dark';
+          var next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try {
+            localStorage.setItem('gameloop-theme', next);
+          } catch (e) {}
+          syncButton(next);
+        });
+      })();
+    </script>
+  </body>
+</html>

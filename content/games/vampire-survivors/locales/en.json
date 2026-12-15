@@ -1,0 +1,67 @@
+{
+  "title": "Vampire Survivors",
+  "summary": "A minimalist auto-attacking roguelite horde-survival hit that turns simple movement, 6+6 slot drafting, and weapon evolutions into an escalating 15–30 minute power fantasy.",
+  "loops": {
+    "core": {
+      "title": "Core Loop",
+      "nodes": {
+        "move": {
+          "label": "Move & Auto-Attack",
+          "detail": "Players only control movement while weapons fire and target automatically on cooldown, keeping mechanical friction minimal."
+        },
+        "loot": {
+          "label": "Collect XP Gems & Chests",
+          "detail": "Slain enemies drop XP gems that require moving back into danger to collect; elites and bosses drop slot-machine style 1/3/5-item chests."
+        },
+        "build": {
+          "label": "Level-Up Draft & Slot Planning",
+          "detail": "Constrained to 6 weapons and 6 passive slots, players must commit early to specific pairings rather than spreading upgrades thin."
+        },
+        "evolve": {
+          "label": "Weapon Evolution",
+          "detail": "Combining a maxed weapon with its matching passive and opening a post-10-minute chest transforms the weapon's behavior into a screen-clearing powerhouse."
+        },
+        "wave": {
+          "label": "Survive Escalating Waves",
+          "detail": "Enemy density, speed, and boss waves ramp along a strict run timer, continuously testing whether the build can keep up."
+        }
+      },
+      "edges": {
+        "move-loot": "Drops on kill",
+        "loot-build": "XP bar fills",
+        "build-evolve": "Recipe met + chest",
+        "evolve-wave": "Power spike",
+        "build-wave": "Incremental scaling",
+        "wave-move": "Keep dodging"
+      }
+    },
+    "meta": {
+      "title": "Meta Loop",
+      "nodes": {
+        "run_end": {
+          "label": "Run Settlement: Gold & Milestones",
+          "detail": "Whether you die early or clear a 30-minute stage, all collected gold is retained alongside completed unlock milestones."
+        },
+        "powerup": {
+          "label": "Permanent PowerUps (Free Refund)",
+          "detail": "Spend gold on universal stats like Might, Magnet, Greed, and Rerolls, with zero-cost full refunds and per-stat toggles."
+        },
+        "unlock": {
+          "label": "Unlock Characters, Stages & Arcanas",
+          "detail": "Achievements and stage relics permanently expand the roster, weapon pool, maps, and rule-bending Arcana/Darkana cards."
+        },
+        "next_run": {
+          "label": "Pre-Run Loadout & Arcana Setup",
+          "detail": "Combine a character, stage modifiers, and starting Arcana to test new synergies in the next run."
+        }
+      },
+      "edges": {
+        "end-powerup": "Spend gold",
+        "end-unlock": "Complete milestones",
+        "powerup-next": "Lower early friction",
+        "unlock-next": "Expand build space",
+        "next-end": "Start new 15–30 min run"
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "vampire-survivors",
+  "defaultLocale": "zh",
+  "genres": ["Roguelike", "Action", "Bullet Heaven", "Casual"],
+  "platforms": ["Web", "PC", "Console", "Mobile"],
+  "monetization": ["Buy-to-Play", "DLC", "F2P", "IAA"],
+  "tags": ["auto-shooter", "horde-survival", "weapon-evolution", "build-crafting", "arcana"],
+  "coreDrivers": ["power-fantasy", "synergy", "progression", "variable-reward"],
+  "verification": "ai-draft",
+  "playUrl": "https://poncle.itch.io/vampire-survivors",
+  "cover": null,
+  "loops": {
+    "core": {
+      "nodes": [
+        { "id": "move", "type": "action" },
+        { "id": "loot", "type": "reward" },
+        { "id": "build", "type": "decision" },
+        { "id": "evolve", "type": "progression" },
+        { "id": "wave", "type": "challenge" }
+      ],
+      "edges": [
+        { "id": "move-loot", "source": "move", "target": "loot", "type": "flow" },
+        { "id": "loot-build", "source": "loot", "target": "build", "type": "flow" },
+        { "id": "build-evolve", "source": "build", "target": "evolve", "type": "feedback" },
+        { "id": "evolve-wave", "source": "evolve", "target": "wave", "type": "feedback" },
+        { "id": "build-wave", "source": "build", "target": "wave", "type": "flow" },
+        { "id": "wave-move", "source": "wave", "target": "move", "type": "flow" }
+      ]
+    },
+    "meta": {
+      "nodes": [
+        { "id": "run_end", "type": "reward" },
+        { "id": "powerup", "type": "progression" },
+        { "id": "unlock", "type": "progression" },
+        { "id": "next_run", "type": "decision" }
+      ],
+      "edges": [
+        { "id": "end-powerup", "source": "run_end", "target": "powerup", "type": "flow" },
+        { "id": "end-unlock", "source": "run_end", "target": "unlock", "type": "flow" },
+        { "id": "powerup-next", "source": "powerup", "target": "next_run", "type": "feedback" },
+        { "id": "unlock-next", "source": "unlock", "target": "next_run", "type": "feedback" },
+        { "id": "next-end", "source": "next_run", "target": "run_end", "type": "flow" }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "title": "Vampire Survivors Official Wiki",
+      "url": "https://vampire.survivors.wiki/",
+      "type": "wiki"
+    },
+    {
+      "title": "Vampire Survivors on Steam",
+      "url": "https://store.steampowered.com/app/1794680/Vampire_Survivors/",
+      "type": "article"
+    },
+    {
+      "title": "Vampire Survivors Web Version on Itch.io",
+      "url": "https://poncle.itch.io/vampire-survivors",
+      "type": "playtest"
+    }
+  ],
+  "updatedAt": "2026-12-12"
+}

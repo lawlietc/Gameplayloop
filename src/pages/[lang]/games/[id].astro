@@ -1,0 +1,309 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LoopGraph from '../../../components/LoopGraph/LoopGraph';
+import NodeRoleIcon from '../../../components/LoopGraph/NodeRoleIcon';
+import { getDictionary, getOtherLocale, withBase } from '../../../i18n';
+import { listGameIds, loadGameById } from '../../../lib/games';
+import { VERIFICATION_BADGE_STYLES } from '../../../lib/constants';
+import { NODE_STYLE_MAP } from '../../../lib/layout-loop-graph';
+import { SUPPORTED_LOCALES, type SupportedLocale } from '../../../lib/types';
+
+export function getStaticPaths() {
+  const ids = listGameIds();
+  const paths: Array<{ params: { lang: SupportedLocale; id: string } }> = [];
+  for (const lang of SUPPORTED_LOCALES) {
+    for (const id of ids) {
+      paths.push({ params: { lang, id } });
+    }
+  }
+  return paths;
+}
+
+const { lang, id } = Astro.params as { lang: SupportedLocale; id: string };
+const base = import.meta.env.BASE_URL;
+const game = loadGameById(id, lang, undefined, base);
+
+if (!game) {
+  throw new Error(`Game not found: ${id}`);
+}
+
+const dict = getDictionary(lang);
+const otherLocale = getOtherLocale(lang);
+const verificationMeta = dict.verification[game.verification];
+const badgeStyle = VERIFICATION_BADGE_STYLES[game.verification];
+
+const loopSections = [
+  { key: 'core' as const, hubBadge: dict.coreLoopBadge, loop: game.loops.core },
+  ...(game.loops.meta
+    ? [{ key: 'meta' as const, hubBadge: dict.metaLoopBadge, loop: game.loops.meta }]
+    : []),
+];
+---
+
+<BaseLayout
+  locale={lang}
+  title={game.title}
+  description={game.summary}
+  alternatePath={`${otherLocale}/games/${game.id}/`}
+  compactTop={true}
+>
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a
+        href={withBase(`${lang}/`)}
+        class="inline-flex items-center gap-1 font-mono-meta text-xs font-medium transition-opacity hover:opacity-100"
+        style="color: var(--text-secondary);"
+      >
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        {dict.backToCatalog}
+      </a>
+      <span style="color: var(--border-strong);">/</span>
+      <span
+        class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono-meta text-[10px] font-medium"
+        style={`background-color:${badgeStyle.bg};border-color:${badgeStyle.border};color:${badgeStyle.text};`}
+        title={verificationMeta.desc}
+      >
+        <span
+          class="inline-block h-1.5 w-1.5 rounded-full"
+          style={`background-color:${badgeStyle.dot};`}
+        ></span>
+        {verificationMeta.label}
+      </span>
+      <span class="font-mono-meta text-[11px]" style="color: var(--text-muted);">
+        {dict.updatedLabel} {game.updatedAt}
+      </span>
+    </div>
+
+    {game.playUrl && (
+      <a
+        href={game.playUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-opacity hover:opacity-90"
+        style="background-color: var(--btn-bg); color: var(--btn-text);"
+      >
+        {dict.playDemo}
+        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M5 11L11 5M11 5H6.5M11 5V9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    )}
+  </div>
+
+  {game.isFallback && (
+    <div
+      class="mb-4 rounded-lg border px-3.5 py-2 text-xs"
+      style="border-color: var(--badge-draft-border); background-color: var(--badge-draft-bg); color: var(--badge-draft-text);"
+    >
+      {dict.fallbackNotice(game.resolvedLocale)}
+    </div>
+  )}
+
+  <section
+    class="hud-frame mb-6 rounded-xl border px-5 py-4"
+    style="border-color: var(--border-subtle); background-color: var(--bg-surface);"
+  >
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1
+            class="font-display text-2xl font-bold leading-tight sm:text-[28px]"
+            style="color: var(--text-primary);"
+          >
+            {game.title}
+          </h1>
+          <div class="flex flex-wrap items-center gap-1.5">
+            {game.genres.map((genre) => (
+              <span
+                class="rounded border px-2 py-0.5 text-[11px] font-medium"
+                style="border-color: var(--border-subtle); background-color: var(--bg-elevated); color: var(--text-primary);"
+              >
+                {genre}
+              </span>
+            ))}
+            {game.platforms.map((platform) => (
+              <span
+                class="rounded border px-2 py-0.5 font-mono-meta text-[11px]"
+                style="border-color: var(--border-subtle); background-color: var(--bg-canvas); color: var(--text-secondary);"
+              >
+                {platform}
+              </span>
+            ))}
+            {game.monetization.map((model) => (
+              <span
+                class="rounded border px-2 py-0.5 font-mono-meta text-[11px]"
+                style="border-color: var(--chip-monet-border); background-color: var(--chip-monet-bg); color: var(--chip-monet-text);"
+              >
+                {model}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <p class="mt-1.5 max-w-4xl text-sm leading-snug" style="color: var(--text-secondary);">
+          {game.summary}
+        </p>
+      </div>
+
+      {game.cover && (
+        <img
+          src={game.cover}
+          alt={game.title}
+          class="h-20 w-36 shrink-0 rounded-lg border object-cover"
+          style="border-color: var(--border-subtle);"
+        />
+      )}
+    </div>
+  </section>
+
+  <section class="mb-12 space-y-10">
+    {loopSections.map(({ key, hubBadge, loop }) => (
+      <div class="space-y-3.5" data-loop={key}>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span
+              class="rounded border px-2 py-0.5 font-mono-meta text-[10px] font-semibold uppercase tracking-widest"
+              style="border-color: var(--border-hud); background-color: var(--accent-primary-soft); color: var(--accent-primary);"
+            >
+              {hubBadge}
+            </span>
+            <h2 class="font-display text-lg font-bold" style="color: var(--text-primary);">
+              {loop.title}
+            </h2>
+          </div>
+          <span class="font-mono-meta text-xs" style="color: var(--text-muted);">
+            {loop.nodes.length} {dict.nodesUnit} · {loop.edges.length} {dict.edgesUnit}
+          </span>
+        </div>
+
+        <LoopGraph
+          client:visible
+          loop={loop}
+          hubBadge={hubBadge}
+          nodeTypeLabels={dict.nodeTypes}
+          edgeTypeLabels={dict.edgeTypes}
+          legendNodesLabel={dict.legendNodes}
+          legendEdgesLabel={dict.legendEdges}
+          viewLoopLabel={dict.viewLoopLabel}
+          viewFlowLabel={dict.viewFlowLabel}
+        />
+
+        <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {loop.nodes.map((node, index) => {
+            const palette = NODE_STYLE_MAP[node.type];
+            return (
+              <div
+                class="rounded-lg border p-3.5"
+                style={`border-color:var(--border-subtle);background-color:var(--bg-surface);border-left:3px solid ${palette.accent};`}
+              >
+                <div class="mb-1.5 flex items-center justify-between gap-2">
+                  <span class="font-mono-meta text-[10px]" style="color: var(--text-muted);">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span
+                    style={`background-color:${palette.bg};border-color:${palette.border};color:${palette.text};`}
+                    class="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono-meta text-[10px] font-medium"
+                  >
+                    <NodeRoleIcon type={node.type} size={10} />
+                    {dict.nodeTypes[node.type]}
+                  </span>
+                </div>
+                <div class="text-xs font-semibold sm:text-[13px]" style="color: var(--text-primary);">
+                  {node.label}
+                </div>
+                {node.detail && (
+                  <p class="mt-1 text-xs leading-relaxed" style="color: var(--text-secondary);">
+                    {node.detail}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    ))}
+  </section>
+
+  {game.notesHtml && (
+    <section
+      class="hud-frame mb-12 rounded-xl border p-6 sm:p-8"
+      style="border-color: var(--border-subtle); background-color: var(--bg-surface);"
+    >
+      <div
+        class="mb-5 flex items-baseline justify-between border-b pb-3"
+        style="border-color: var(--border-subtle);"
+      >
+        <h2 class="font-display text-xl font-bold" style="color: var(--text-primary);">
+          {dict.sectionNotes}
+        </h2>
+      </div>
+      {game.notesFallback && (
+        <div
+          class="mb-5 rounded-lg border px-4 py-2.5 text-xs"
+          style="border-color: var(--badge-draft-border); background-color: var(--badge-draft-bg); color: var(--badge-draft-text);"
+        >
+          {dict.notesFallbackNotice(game.defaultLocale)}
+        </div>
+      )}
+      <div class="editorial-prose" set:html={game.notesHtml} />
+    </section>
+  )}
+
+  <section class="grid gap-6 md:grid-cols-3">
+    <div
+      class="rounded-xl border p-5 md:col-span-2"
+      style="border-color: var(--border-subtle); background-color: var(--bg-surface);"
+    >
+      <h2 class="font-display mb-3.5 text-base font-bold" style="color: var(--text-primary);">
+        {dict.sectionSources}
+      </h2>
+      <ul class="space-y-2.5">
+        {game.sources.map((source) => (
+          <li
+            class="flex items-center justify-between gap-3 border-b pb-2.5 text-sm last:border-b-0 last:pb-0"
+            style="border-color: var(--border-subtle);"
+          >
+            <a
+              href={source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-medium underline underline-offset-4 transition-opacity hover:opacity-80"
+              style="color: var(--accent-primary);"
+            >
+              {source.title}
+            </a>
+            {source.type && (
+              <span
+                class="shrink-0 rounded-full border px-2.5 py-0.5 font-mono-meta text-[11px]"
+                style="border-color: var(--border-subtle); background-color: var(--bg-elevated); color: var(--text-secondary);"
+              >
+                {dict.sourceTypes[source.type]}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div
+      class="rounded-xl border p-5"
+      style="border-color: var(--border-subtle); background-color: var(--bg-surface);"
+    >
+      <h2 class="font-display mb-3.5 text-base font-bold" style="color: var(--text-primary);">
+        {dict.sectionTags}
+      </h2>
+      <div class="flex flex-wrap gap-2">
+        {game.tags.map((tag) => (
+          <span
+            class="rounded-full border px-2.5 py-0.5 font-mono-meta text-[11px]"
+            style="border-color: var(--border-subtle); background-color: var(--bg-elevated); color: var(--text-secondary);"
+          >
+            #{tag}
+          </span>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
