@@ -215,4 +215,21 @@ describe('validateContent seam', () => {
     expect(result.issues.some((i) => i.code === 'DISCONNECTED_GRAPH')).toBe(true);
     expect(result.issues.some((i) => i.code === 'LOCALE_ORPHAN_META')).toBe(true);
   });
+
+  it('allows optional localized tags matching data.json and rejects orphan locale tag keys', () => {
+    const root = createTempRoot();
+    const gameDir = writeMinimalValidGame(root, 'tag-i18n');
+    const locPath = path.join(gameDir, 'locales', 'zh.json');
+    const loc = JSON.parse(fs.readFileSync(locPath, 'utf8'));
+
+    loc.tags = { minimal: '极简机制' };
+    writeJson(locPath, loc);
+    expect(validateContent(root).valid).toBe(true);
+
+    loc.tags = { minimal: '极简机制', 'non-existent-tag': '幽灵标签' };
+    writeJson(locPath, loc);
+    const invalidResult = validateContent(root);
+    expect(invalidResult.valid).toBe(false);
+    expect(invalidResult.issues.some((i) => i.code === 'LOCALE_ORPHAN_TAG')).toBe(true);
+  });
 });

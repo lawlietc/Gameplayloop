@@ -2,6 +2,11 @@ import { useMemo, useState } from 'react';
 import { filterGames, type CatalogFacets } from '../../lib/filter-games';
 import { VERIFICATION_BADGE_STYLES, normalizeBasePath } from '../../lib/constants';
 import { NODE_STYLE_MAP } from '../../lib/layout-loop-graph';
+import {
+  translateGenre,
+  translateMonetization,
+  translatePlatform,
+} from '../../i18n/taxonomy';
 import type { GameEntry, LoopNodeType, SupportedLocale, VerificationState } from '../../lib/types';
 
 export interface CatalogUiLabels {
@@ -178,7 +183,7 @@ export default function GameCatalog({
               </option>
               {facets.genres.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {translateGenre(item, locale)}
                 </option>
               ))}
             </select>
@@ -199,7 +204,7 @@ export default function GameCatalog({
               </option>
               {facets.platforms.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {translatePlatform(item, locale)}
                 </option>
               ))}
             </select>
@@ -220,7 +225,7 @@ export default function GameCatalog({
               </option>
               {facets.monetization.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {translateMonetization(item, locale)}
                 </option>
               ))}
             </select>
@@ -381,7 +386,7 @@ export default function GameCatalog({
                           color: 'var(--text-secondary)',
                         }}
                       >
-                        {g}
+                        {translateGenre(g, locale)}
                       </span>
                     ))}
                     {game.platforms.slice(0, 3).map((p) => (
@@ -394,7 +399,7 @@ export default function GameCatalog({
                           color: 'var(--text-muted)',
                         }}
                       >
-                        {p}
+                        {translatePlatform(p, locale)}
                       </span>
                     ))}
                     {game.monetization.slice(0, 2).map((m) => (
@@ -407,7 +412,7 @@ export default function GameCatalog({
                           color: 'var(--chip-monet-text)',
                         }}
                       >
-                        {m}
+                        {translateMonetization(m, locale)}
                       </span>
                     ))}
                   </div>

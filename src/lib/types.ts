@@ -89,6 +89,7 @@ export interface LocaleLoopCopy {
 export interface RawLocaleData {
   title: string;
   summary: string;
+  tags?: Record<string, string>;
   loops: {
     core: LocaleLoopCopy;
     meta?: LocaleLoopCopy | null;
@@ -132,6 +133,8 @@ export interface GameEntry {
   platforms: string[];
   monetization: MonetizationModel[];
   tags: string[];
+  tagLabels: Record<string, string>;
+  allTagLabels: string[];
   coreDrivers: string[];
   verification: VerificationState;
   playUrl: string | null;

@@ -53,8 +53,8 @@ export interface UiDictionary {
 }
 
 export const zh: UiDictionary = {
-  siteName: 'GameplayLoops',
-  tagline: '面向游戏策划与产品经理的结构化游戏玩法循环拆解知识库',
+  siteName: 'GamePlay Loop',
+  tagline: '结构化的游戏玩法循环拆解',
   navCatalog: '游戏目录',
   heroEyebrow: 'GAME SYSTEMS // CORE & META LOOP ARCHIVE',
   heroTitle: '游戏循环数据库',
@@ -129,5 +129,5 @@ export const zh: UiDictionary = {
     repo: '开源代码',
   },
   noCoverBadge: 'LOOP STUDY',
-  footerNote: 'GameplayLoops · 代码 AGPL-3.0 / 内容 CC BY-NC-SA 4.0（商用需授权）',
+  footerNote: 'GamePlay Loop · 代码 AGPL-3.0 / 内容 CC BY-NC-SA 4.0（商用需授权）',
 };

@@ -435,6 +435,20 @@ export function validateContent(gamesRootDir: string): ValidationResult {
           message: 'data.json sets loops.meta to null, but locale file defines loops.meta',
         });
       }
+
+      if (localeData.tags) {
+        const declaredTags = new Set(rawGame.tags ?? []);
+        for (const tagKey of Object.keys(localeData.tags)) {
+          if (!declaredTags.has(tagKey)) {
+            issues.push({
+              gameId,
+              file: relFile,
+              code: 'LOCALE_ORPHAN_TAG',
+              message: `Locale file translates tag "${tagKey}" which is not declared in data.json tags`,
+            });
+          }
+        }
+      }
     }
   }
 

@@ -358,8 +358,17 @@ body {
   animation: orbitSpin 48s linear infinite;
 }
 
+.brand-logo-icon {
+  transform-origin: center;
+}
+
+.brand-logo-link:hover .brand-logo-icon {
+  animation: orbitSpin 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .orbit-ring-spin {
+  .orbit-ring-spin,
+  .brand-logo-link:hover .brand-logo-icon {
     animation: none;
   }
   .react-flow__edge-path {

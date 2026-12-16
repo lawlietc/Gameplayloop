@@ -1,8 +1,8 @@
 import type { UiDictionary } from './zh';
 
 export const en: UiDictionary = {
-  siteName: 'GameplayLoops',
-  tagline: 'Structured Core Loop & Meta Loop teardown archive for game designers and PMs',
+  siteName: 'GamePlay Loop',
+  tagline: 'Structured gameplay loop teardowns',
   navCatalog: 'Catalog',
   heroEyebrow: 'GAME SYSTEMS // CORE & META LOOP ARCHIVE',
   heroTitle: 'Gameplay Loop Database',
@@ -77,5 +77,5 @@ export const en: UiDictionary = {
     repo: 'Source Repo',
   },
   noCoverBadge: 'LOOP STUDY',
-  footerNote: 'GameplayLoops · Code: AGPL-3.0 / Content: CC BY-NC-SA 4.0 (Commercial License Required)',
+  footerNote: 'GamePlay Loop · Code: AGPL-3.0 / Content: CC BY-NC-SA 4.0 (Commercial License Required)',
 };

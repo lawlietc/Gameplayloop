@@ -12,6 +12,7 @@ import type {
 } from './types';
 
 import { GAME_ASSETS_PUBLIC_DIR, normalizeBasePath } from './constants';
+import { translateTag } from '../i18n/taxonomy';
 
 export { filterGames, collectCatalogFacets, type CatalogFacets } from './filter-games';
 
@@ -122,12 +123,29 @@ export function loadGameById(
 
   const allTitles: string[] = [];
   const allSummaries: string[] = [];
+  const allTagLabelSet = new Set<string>();
+  const rawTags = rawGame.tags ?? [];
+  for (const tag of rawTags) {
+    allTagLabelSet.add(tag);
+  }
   for (const loc of availableLocales) {
     const parsed = JSON.parse(
       fs.readFileSync(path.join(localesDir, `${loc}.json`), 'utf8'),
     ) as RawLocaleData;
     allTitles.push(parsed.title);
     allSummaries.push(parsed.summary);
+    if (parsed.tags) {
+      for (const label of Object.values(parsed.tags)) {
+        allTagLabelSet.add(label);
+      }
+    }
+  }
+
+  const tagLabels: Record<string, string> = {};
+  for (const tag of rawTags) {
+    const label = translateTag(tag, locale, localeData.tags);
+    tagLabels[tag] = label;
+    allTagLabelSet.add(label);
   }
 
   const core = resolveLoop(id, rawGame.loops.core, localeData.loops.core, basePath);
@@ -152,7 +170,9 @@ export function loadGameById(
     genres: rawGame.genres,
     platforms: rawGame.platforms,
     monetization: rawGame.monetization,
-    tags: rawGame.tags ?? [],
+    tags: rawTags,
+    tagLabels,
+    allTagLabels: [...allTagLabelSet],
     coreDrivers: rawGame.coreDrivers ?? [],
     verification: rawGame.verification,
     playUrl: rawGame.playUrl ?? null,

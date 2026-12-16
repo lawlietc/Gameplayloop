@@ -1,4 +1,5 @@
 import type { GameEntry, GameFilterQuery, MonetizationModel } from './types';
+import { getAllTermLabels } from '../i18n/taxonomy';
 
 export interface CatalogFacets {
   genres: string[];
@@ -29,8 +30,11 @@ export function filterGames(games: GameEntry[], query: GameFilterQuery): GameEnt
         ...game.allTitles,
         game.summary,
         ...game.allSummaries,
-        ...game.tags,
-        ...game.genres,
+        ...game.tags.flatMap((t) => getAllTermLabels('tags', t)),
+        ...game.allTagLabels,
+        ...game.genres.flatMap((g) => getAllTermLabels('genres', g)),
+        ...game.platforms.flatMap((p) => getAllTermLabels('platforms', p)),
+        ...game.monetization.flatMap((m) => getAllTermLabels('monetization', m)),
       ]
         .join(' ')
         .toLowerCase();

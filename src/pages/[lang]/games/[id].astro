@@ -2,7 +2,14 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import LoopGraph from '../../../components/LoopGraph/LoopGraph';
 import NodeRoleIcon from '../../../components/LoopGraph/NodeRoleIcon';
-import { getDictionary, getOtherLocale, withBase } from '../../../i18n';
+import {
+  getDictionary,
+  getOtherLocale,
+  translateGenre,
+  translateMonetization,
+  translatePlatform,
+  withBase,
+} from '../../../i18n';
 import { listGameIds, loadGameById } from '../../../lib/games';
 import { VERIFICATION_BADGE_STYLES } from '../../../lib/constants';
 import { NODE_STYLE_MAP } from '../../../lib/layout-loop-graph';
@@ -120,7 +127,7 @@ const loopSections = [
                 class="rounded border px-2 py-0.5 text-[11px] font-medium"
                 style="border-color: var(--border-subtle); background-color: var(--bg-elevated); color: var(--text-primary);"
               >
-                {genre}
+                {translateGenre(genre, lang)}
               </span>
             ))}
             {game.platforms.map((platform) => (
@@ -128,7 +135,7 @@ const loopSections = [
                 class="rounded border px-2 py-0.5 font-mono-meta text-[11px]"
                 style="border-color: var(--border-subtle); background-color: var(--bg-canvas); color: var(--text-secondary);"
               >
-                {platform}
+                {translatePlatform(platform, lang)}
               </span>
             ))}
             {game.monetization.map((model) => (
@@ -136,7 +143,7 @@ const loopSections = [
                 class="rounded border px-2 py-0.5 font-mono-meta text-[11px]"
                 style="border-color: var(--chip-monet-border); background-color: var(--chip-monet-bg); color: var(--chip-monet-text);"
               >
-                {model}
+                {translateMonetization(model, lang)}
               </span>
             ))}
           </div>
@@ -300,7 +307,7 @@ const loopSections = [
             class="rounded-full border px-2.5 py-0.5 font-mono-meta text-[11px]"
             style="border-color: var(--border-subtle); background-color: var(--bg-elevated); color: var(--text-secondary);"
           >
-            #{tag}
+            #{game.tagLabels[tag] ?? tag}
           </span>
         ))}
       </div>

@@ -3,6 +3,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { loadGames, loadGameById, filterGames } from '../src/lib/games';
+import {
+  translateGenre,
+  translatePlatform,
+  translateMonetization,
+  translateTag,
+} from '../src/i18n/taxonomy';
 
 const tempDirs: string[] = [];
 
@@ -140,5 +146,53 @@ describe('bilingual content loader & filter seam', () => {
     // Non-matching combination
     const empty = filterGames(zhGames, { genre: 'RPG', monetization: 'IAA' });
     expect(empty).toEqual([]);
+  });
+
+  it('localizes genres, platforms, monetization, and tags while keeping industry-standard English terms', () => {
+    // Keep industry-standard acronyms/terms in English on zh
+    expect(translateGenre('Roguelike', 'zh')).toBe('Roguelike');
+    expect(translateGenre('RPG', 'zh')).toBe('RPG');
+    expect(translatePlatform('PC', 'zh')).toBe('PC');
+    expect(translateMonetization('DLC', 'zh')).toBe('DLC');
+
+    // Translate descriptive taxonomy terms on zh
+    expect(translateGenre('Action', 'zh')).toBe('动作');
+    expect(translateGenre('Bullet Heaven', 'zh')).toBe('类幸存者');
+    expect(translateGenre('Turn-Based', 'zh')).toBe('回合制');
+    expect(translateGenre('Monster Taming', 'zh')).toBe('怪物养成');
+    expect(translatePlatform('Handheld', 'zh')).toBe('掌机');
+    expect(translatePlatform('Mobile', 'zh')).toBe('移动端');
+    expect(translateMonetization('Buy-to-Play', 'zh')).toBe('买断制');
+    expect(translateMonetization('IAA', 'zh')).toBe('广告变现');
+
+    // Keep English labels on en, graceful fallback for unknown terms
+    expect(translateGenre('Bullet Heaven', 'en')).toBe('Bullet Heaven');
+    expect(translateGenre('Unknown Genre', 'zh')).toBe('Unknown Genre');
+    expect(translateTag('auto-shooter', 'zh')).toBe('自动射击');
+    expect(translateTag('custom-tag', 'zh', { 'custom-tag': '自定义标签' })).toBe('自定义标签');
+    expect(translateTag('auto-shooter', 'en')).toBe('auto-shooter');
+
+    // Real games resolve tag labels and support searching by localized Chinese taxonomy/tags
+    const repoGamesDir = path.resolve(process.cwd(), 'content', 'games');
+    const zhGames = loadGames('zh', repoGamesDir);
+    const vsZh = loadGameById('vampire-survivors', 'zh', repoGamesDir);
+    const pkZh = loadGameById('pokemon-yellow', 'zh', repoGamesDir);
+
+    expect(vsZh?.tagLabels['auto-shooter']).toBe('自动射击');
+    expect(pkZh?.tagLabels['pikachu-friendship']).toBe('皮卡丘亲密度');
+
+    expect(filterGames(zhGames, { search: '类幸存者' }).map((g) => g.id)).toEqual([
+      'vampire-survivors',
+    ]);
+    expect(filterGames(zhGames, { search: '掌机' }).map((g) => g.id)).toEqual(['pokemon-yellow']);
+    expect(filterGames(zhGames, { search: '广告变现' }).map((g) => g.id)).toEqual([
+      'vampire-survivors',
+    ]);
+    expect(filterGames(zhGames, { search: '自动射击' }).map((g) => g.id)).toEqual([
+      'vampire-survivors',
+    ]);
+    expect(filterGames(zhGames, { search: '皮卡丘亲密度' }).map((g) => g.id)).toEqual([
+      'pokemon-yellow',
+    ]);
   });
 });

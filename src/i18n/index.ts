@@ -20,3 +20,11 @@ export function withBase(pathFragment: string, base: string = import.meta.env.BA
   const cleanFragment = pathFragment.replace(/^\/+/, '');
   return `${normalizeBasePath(base)}${cleanFragment}`;
 }
+
+export {
+  translateGenre,
+  translatePlatform,
+  translateMonetization,
+  translateTag,
+  getAllTermLabels,
+} from './taxonomy';

@@ -1,6 +1,11 @@
 {
   "title": "宝可梦 黄（皮卡丘版）",
   "summary": "基于第一世代关都架构打造的动画特别版 RPG：以同行皮卡丘与初代亲密度系统为情感锚点，通过“探索遇敌—属性对战—削血捕捉—道馆徽章开图—联机线交换”构建经典的单机+线下社交双层收集循环。",
+  "tags": {
+    "pikachu-friendship": "皮卡丘亲密度",
+    "gym-progression": "道馆推进",
+    "link-cable-trade": "联机交换"
+  },
   "loops": {
     "core": {
       "title": "局内核心循环（Core Loop）",
