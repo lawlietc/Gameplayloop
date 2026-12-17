@@ -19,20 +19,59 @@
         },
         "grow": {
           "label": "Earn XP, Money & Friendship",
-          "detail": "Battles award XP for level-ups, new moves, and evolutions alongside prize money, while adjusting partner Pikachu's unique 0–255 friendship meter."
+          "detail": "Battles award XP and prize money while shifting partner Pikachu's 0–255 friendship meter based on participation, items, or fainting."
+        },
+        "train": {
+          "label": "Raise, Level Up & Evolve Pokémon",
+          "detail": "Train caught species via battles or the Route 5 Day Care (Gen I passive leveling, no egg breeding), curate 4-slot learnsets and TMs, and trigger level or Evolution Stone evolutions (except partner Pikachu, which refuses the Thunder Stone)."
         },
         "party": {
-          "label": "Manage Party, Supplies & TM/HMs",
-          "detail": "Heal at Pokémon Centers, restock Poké Balls and potions, and optimize a 6-slot team with complementary types and taught moves."
+          "label": "Manage 6-Slot Party & Supplies",
+          "detail": "Balance a 6-Pokémon roster across type coverage and HM slots, swap reserves via the PC, heal at Pokémon Centers, and restock Poké Balls and potions."
         }
       },
       "edges": {
         "explore-battle": "Wild / trainer encounter",
         "battle-capture": "Weaken & throw ball (risk)",
         "battle-grow": "Defeat for XP & cash",
-        "capture-party": "Add to party & Pokédex",
-        "grow-party": "Level up / evolve / bond",
+        "capture-train": "Raise caught species",
+        "grow-train": "Level up & bond",
+        "train-party": "Evolve & expand moves",
         "party-explore": "Push further along routes"
+      }
+    },
+    "signature": {
+      "title": "Type-Matchup & Capture Battle Loop",
+      "focusSummary": "Extreme 0×–4× type multipliers, 1.5× STAB, 4-move/PP limits, and shared HP/status rules for both KO and capture make every species tactically distinct—directly driving catching and party building in the Core Loop and mono-type Gym checks in the Meta Loop.",
+      "nodes": {
+        "scout": {
+          "label": "Read Matchup & Battle Goal",
+          "detail": "Assess opponent typing and move threats, then commit to knocking it out for XP (mandatory in Trainer fights) or weakening it to catch (wild encounters)."
+        },
+        "tactic": {
+          "label": "Choose Turn Action (4-Move / 6-Slot)",
+          "detail": "Pick among four tactical levers under a strict 4-move and 6-party cap: switch to resist/counter, fire a type-advantaged STAB (1.5×) attack, inflict Sleep/Paralysis, or throw a Poké Ball."
+        },
+        "resolve": {
+          "label": "Resolve Multipliers, Status & PP Wear",
+          "detail": "Apply 0×/0.5×/2×/4× type multipliers, speed priority, accuracy/crit variance, and irreversible HP/PP attrition across long routes and caves."
+        },
+        "catch_window": {
+          "label": "Weaken & Catch Risk Window",
+          "detail": "Red HP plus Sleep or Paralysis sharply raises capture odds, creating a tightrope between one more hit (risking an accidental crit KO) and throwing early (wasting balls and taking hits)."
+        },
+        "shift": {
+          "label": "Shift Battle State & Roster Pressure",
+          "detail": "Foes faint, swap, or enter your ball while team HP/PP drains—driving next-turn reads and exposing type blind spots that push you to catch new Pokémon in the Core Loop."
+        }
+      },
+      "edges": {
+        "scout-tactic": "Commit turn call",
+        "tactic-resolve": "Execute move / swap",
+        "tactic-catch": "Throw Poké Ball (wild)",
+        "resolve-shift": "Damage / status / PP cost",
+        "catch-shift": "Capture or break free",
+        "shift-scout": "Re-read next turn"
       }
     },
     "meta": {

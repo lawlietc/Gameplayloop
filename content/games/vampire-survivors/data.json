@@ -1,14 +1,27 @@
 {
   "id": "vampire-survivors",
   "defaultLocale": "zh",
+  "releaseYear": 2022,
+  "curationTrack": "latest",
   "genres": ["Roguelike", "Action", "Bullet Heaven", "Casual"],
   "platforms": ["Web", "PC", "Console", "Mobile"],
+  "releasePlatforms": [
+    "PC",
+    "Nintendo Switch",
+    "PS4",
+    "PS5",
+    "Xbox One",
+    "Xbox Series X|S",
+    "iOS",
+    "Android",
+    "Web"
+  ],
   "monetization": ["Buy-to-Play", "DLC", "F2P", "IAA"],
   "tags": ["auto-shooter", "horde-survival", "weapon-evolution", "build-crafting", "arcana"],
   "coreDrivers": ["power-fantasy", "synergy", "progression", "variable-reward"],
   "verification": "ai-draft",
   "playUrl": "https://poncle.itch.io/vampire-survivors",
-  "cover": null,
+  "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1794680/96947acc36ca29e24084ffb5858062d478c2ce6b/library_capsule.jpg",
   "loops": {
     "core": {
       "nodes": [
@@ -27,6 +40,7 @@
         { "id": "wave-move", "source": "wave", "target": "move", "type": "flow" }
       ]
     },
+    "signature": null,
     "meta": {
       "nodes": [
         { "id": "run_end", "type": "reward" },
@@ -60,5 +74,5 @@
       "type": "playtest"
     }
   ],
-  "updatedAt": "2026-12-12"
+  "updatedAt": "2026-12-17"
 }

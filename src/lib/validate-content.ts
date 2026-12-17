@@ -81,7 +81,7 @@ function checkImageAsset(
 function validateLoopTopology(
   gameId: string,
   gameDir: string,
-  loopName: 'core' | 'meta',
+  loopName: 'core' | 'signature' | 'meta',
   loop: RawLoop,
   issues: ValidationIssue[],
 ): void {
@@ -197,7 +197,7 @@ function validateLoopTopology(
 function validateLocaleLoopParity(
   gameId: string,
   localeFile: string,
-  loopName: 'core' | 'meta',
+  loopName: 'core' | 'signature' | 'meta',
   rawLoop: RawLoop,
   localeLoop: LocaleLoopCopy,
   issues: ValidationIssue[],
@@ -329,6 +329,20 @@ export function validateContent(gamesRootDir: string): ValidationResult {
     if (rawGame.loops?.core) {
       validateLoopTopology(gameId, gameDir, 'core', rawGame.loops.core, issues);
     }
+    if (rawGame.loops?.signature) {
+      validateLoopTopology(gameId, gameDir, 'signature', rawGame.loops.signature, issues);
+      if (rawGame.loops.signature.zoomFrom && rawGame.loops?.core) {
+        const coreNodeIds = new Set(rawGame.loops.core.nodes.map((n) => n.id));
+        if (!coreNodeIds.has(rawGame.loops.signature.zoomFrom)) {
+          issues.push({
+            gameId,
+            file: 'data.json',
+            code: 'INVALID_ZOOM_FROM',
+            message: `loops.signature.zoomFrom "${rawGame.loops.signature.zoomFrom}" does not match any node in loops.core`,
+          });
+        }
+      }
+    }
     if (rawGame.loops?.meta) {
       validateLoopTopology(gameId, gameDir, 'meta', rawGame.loops.meta, issues);
     }
@@ -407,6 +421,33 @@ export function validateContent(gamesRootDir: string): ValidationResult {
           localeData.loops.core,
           issues,
         );
+      }
+
+      if (rawGame.loops?.signature) {
+        if (!localeData.loops.signature) {
+          issues.push({
+            gameId,
+            file: relFile,
+            code: 'LOCALE_MISSING_SIGNATURE',
+            message: 'data.json defines loops.signature, but locale file omits loops.signature',
+          });
+        } else {
+          validateLocaleLoopParity(
+            gameId,
+            relFile,
+            'signature',
+            rawGame.loops.signature,
+            localeData.loops.signature,
+            issues,
+          );
+        }
+      } else if (localeData.loops.signature) {
+        issues.push({
+          gameId,
+          file: relFile,
+          code: 'LOCALE_ORPHAN_SIGNATURE',
+          message: 'data.json omits/nulls loops.signature, but locale file defines loops.signature',
+        });
       }
 
       if (rawGame.loops?.meta) {

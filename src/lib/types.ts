@@ -32,6 +32,9 @@ export type VerificationState = (typeof VERIFICATION_STATES)[number];
 export const SOURCE_TYPES = ['playtest', 'wiki', 'video', 'article', 'repo'] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
+export const CURATION_TRACKS = ['classic', 'modern', 'latest'] as const;
+export type CurationTrack = (typeof CURATION_TRACKS)[number];
+
 export interface RawLoopNode {
   id: string;
   type: LoopNodeType;
@@ -50,6 +53,10 @@ export interface RawLoop {
   edges: RawLoopEdge[];
 }
 
+export interface RawSignatureLoop extends RawLoop {
+  zoomFrom?: string;
+}
+
 export interface GameSource {
   title: string;
   url: string;
@@ -59,8 +66,11 @@ export interface GameSource {
 export interface RawGameData {
   id: string;
   defaultLocale: string;
+  releaseYear?: number | null;
+  curationTrack?: CurationTrack | null;
   genres: string[];
   platforms: string[];
+  releasePlatforms?: string[];
   monetization: MonetizationModel[];
   tags?: string[];
   coreDrivers?: string[];
@@ -69,6 +79,7 @@ export interface RawGameData {
   cover?: string | null;
   loops: {
     core: RawLoop;
+    signature?: RawSignatureLoop | null;
     meta: RawLoop | null;
   };
   sources: GameSource[];
@@ -82,6 +93,7 @@ export interface LocaleNodeCopy {
 
 export interface LocaleLoopCopy {
   title: string;
+  focusSummary?: string;
   nodes: Record<string, LocaleNodeCopy>;
   edges: Record<string, string>;
 }
@@ -92,6 +104,7 @@ export interface RawLocaleData {
   tags?: Record<string, string>;
   loops: {
     core: LocaleLoopCopy;
+    signature?: LocaleLoopCopy | null;
     meta?: LocaleLoopCopy | null;
   };
 }
@@ -114,8 +127,14 @@ export interface ResolvedLoopEdge {
 
 export interface ResolvedLoop {
   title: string;
+  focusSummary?: string;
   nodes: ResolvedLoopNode[];
   edges: ResolvedLoopEdge[];
+}
+
+export interface ResolvedSignatureLoop extends ResolvedLoop {
+  zoomFrom?: string;
+  zoomFromLabel?: string;
 }
 
 export interface GameEntry {
@@ -123,6 +142,8 @@ export interface GameEntry {
   locale: SupportedLocale;
   resolvedLocale: string;
   defaultLocale: string;
+  releaseYear: number | null;
+  curationTrack: CurationTrack | null;
   isFallback: boolean;
   availableLocales: string[];
   title: string;
@@ -131,6 +152,7 @@ export interface GameEntry {
   allSummaries: string[];
   genres: string[];
   platforms: string[];
+  releasePlatforms: string[];
   monetization: MonetizationModel[];
   tags: string[];
   tagLabels: Record<string, string>;
@@ -141,6 +163,7 @@ export interface GameEntry {
   cover: string | null;
   loops: {
     core: ResolvedLoop;
+    signature: ResolvedSignatureLoop | null;
     meta: ResolvedLoop | null;
   };
   notesHtml: string | null;

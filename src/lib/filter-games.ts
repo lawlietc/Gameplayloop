@@ -34,6 +34,7 @@ export function filterGames(games: GameEntry[], query: GameFilterQuery): GameEnt
         ...game.allTagLabels,
         ...game.genres.flatMap((g) => getAllTermLabels('genres', g)),
         ...game.platforms.flatMap((p) => getAllTermLabels('platforms', p)),
+        ...game.releasePlatforms,
         ...game.monetization.flatMap((m) => getAllTermLabels('monetization', m)),
       ]
         .join(' ')
@@ -62,4 +63,21 @@ export function collectCatalogFacets(games: GameEntry[]): CatalogFacets {
     platforms: [...platforms].sort((a, b) => a.localeCompare(b)),
     monetization: [...monetization].sort((a, b) => a.localeCompare(b)),
   };
+}
+
+export function parseCatalogQueryFromSearch(searchString: string): Required<GameFilterQuery> {
+  const params = new URLSearchParams(searchString);
+  return {
+    search: (params.get('q') ?? '').trim(),
+    genre: (params.get('genre') ?? '').trim(),
+    platform: (params.get('platform') ?? '').trim(),
+    monetization: (params.get('monetization') ?? '').trim(),
+  };
+}
+
+export function buildCatalogSearchUrl(catalogHref: string, term: string): string {
+  const cleanTerm = term.trim();
+  if (!cleanTerm) return catalogHref;
+  const separator = catalogHref.includes('?') ? '&' : '?';
+  return `${catalogHref}${separator}q=${encodeURIComponent(cleanTerm)}`;
 }

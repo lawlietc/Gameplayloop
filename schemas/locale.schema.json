@@ -29,6 +29,12 @@
         "core": {
           "$ref": "#/definitions/localeLoop"
         },
+        "signature": {
+          "oneOf": [
+            { "$ref": "#/definitions/localeLoop" },
+            { "type": "null" }
+          ]
+        },
         "meta": {
           "oneOf": [
             { "$ref": "#/definitions/localeLoop" },
@@ -45,6 +51,10 @@
       "required": ["title", "nodes", "edges"],
       "properties": {
         "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "focusSummary": {
           "type": "string",
           "minLength": 1
         },

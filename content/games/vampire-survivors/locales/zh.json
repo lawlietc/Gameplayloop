@@ -6,7 +6,7 @@
   },
   "loops": {
     "core": {
-      "title": "局内核心循环（Core Loop）",
+      "title": "局内核心循环",
       "nodes": {
         "move": {
           "label": "走位躲避 & 自动攻击",
@@ -39,7 +39,7 @@
       }
     },
     "meta": {
-      "title": "局外成长循环（Meta Loop）",
+      "title": "局外成长循环",
       "nodes": {
         "run_end": {
           "label": "单局结算带出金币与成就",

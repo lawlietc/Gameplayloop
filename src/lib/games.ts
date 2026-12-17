@@ -8,13 +8,20 @@ import type {
   RawLocaleData,
   RawLoop,
   ResolvedLoop,
+  ResolvedSignatureLoop,
   SupportedLocale,
 } from './types';
 
 import { GAME_ASSETS_PUBLIC_DIR, normalizeBasePath } from './constants';
 import { translateTag } from '../i18n/taxonomy';
 
-export { filterGames, collectCatalogFacets, type CatalogFacets } from './filter-games';
+export {
+  filterGames,
+  collectCatalogFacets,
+  parseCatalogQueryFromSearch,
+  buildCatalogSearchUrl,
+  type CatalogFacets,
+} from './filter-games';
 
 const DEFAULT_GAMES_DIR = path.resolve(process.cwd(), 'content', 'games');
 
@@ -39,6 +46,7 @@ function resolveLoop(
 ): ResolvedLoop {
   return {
     title: localeLoop.title,
+    ...(localeLoop.focusSummary ? { focusSummary: localeLoop.focusSummary } : {}),
     nodes: rawLoop.nodes.map((node) => {
       const copy = localeLoop.nodes[node.id];
       const imageUrl = resolveImageUrl(gameId, node.image, basePath);
@@ -149,6 +157,26 @@ export function loadGameById(
   }
 
   const core = resolveLoop(id, rawGame.loops.core, localeData.loops.core, basePath);
+  const signature: ResolvedSignatureLoop | null =
+    rawGame.loops.signature && localeData.loops.signature
+      ? (() => {
+          const baseLoop = resolveLoop(
+            id,
+            rawGame.loops.signature,
+            localeData.loops.signature,
+            basePath,
+          );
+          const zoomFrom = rawGame.loops.signature.zoomFrom;
+          const zoomFromLabel = zoomFrom
+            ? core.nodes.find((node) => node.id === zoomFrom)?.label
+            : undefined;
+          return {
+            ...baseLoop,
+            ...(zoomFrom ? { zoomFrom } : {}),
+            ...(zoomFromLabel ? { zoomFromLabel } : {}),
+          };
+        })()
+      : null;
   const meta =
     rawGame.loops.meta && localeData.loops.meta
       ? resolveLoop(id, rawGame.loops.meta, localeData.loops.meta, basePath)
@@ -161,6 +189,8 @@ export function loadGameById(
     locale,
     resolvedLocale,
     defaultLocale: rawGame.defaultLocale,
+    releaseYear: rawGame.releaseYear ?? null,
+    curationTrack: rawGame.curationTrack ?? null,
     isFallback,
     availableLocales,
     title: localeData.title,
@@ -169,6 +199,7 @@ export function loadGameById(
     allSummaries,
     genres: rawGame.genres,
     platforms: rawGame.platforms,
+    releasePlatforms: rawGame.releasePlatforms ?? [],
     monetization: rawGame.monetization,
     tags: rawTags,
     tagLabels,
@@ -177,7 +208,7 @@ export function loadGameById(
     verification: rawGame.verification,
     playUrl: rawGame.playUrl ?? null,
     cover: resolveImageUrl(id, rawGame.cover, basePath),
-    loops: { core, meta },
+    loops: { core, signature, meta },
     notesHtml: notes.html,
     notesFallback: notes.fallback,
     sources: rawGame.sources,

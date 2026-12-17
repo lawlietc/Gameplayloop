@@ -519,7 +519,18 @@ function resolveBranchCollisions(
         const aLocked = lockedIds.has(idA);
         const bLocked = lockedIds.has(idB);
 
+        const pushOutward = (moving: Point): Point => {
+          const ox = moving.x - orbitCenter.x || 1;
+          const oy = moving.y - orbitCenter.y || 0.3;
+          const len = Math.hypot(ox, oy) || 1;
+          return { x: (ox / len) * 28, y: (oy / len) * 22 };
+        };
+
         const pushDir = (moving: Point, fixed: Point): Point => {
+          // After initial axis-aligned passes, push radially outward to break ring-pocket deadlocks
+          if (pass >= 16) {
+            return pushOutward(moving);
+          }
           const vx = moving.x - fixed.x;
           const vy = moving.y - fixed.y;
           if (Math.hypot(vx, vy) < 1) {
@@ -632,12 +643,23 @@ function buildCyclicLayout(
       ? (branchIdx - (branchNodes.length - 1) / 2) * 0.72
       : 0;
     const angle = baseAngle + fanSpread;
+    const outerRx = rx + nodeWidth * 0.85 + 72;
+    const outerRy = ry + nodeHeight * 0.95 + 62;
     const wingPushX = nodeWidth * 0.95 + 78;
     const wingPushY = nodeHeight * 1.2 + 74;
 
+    const fromAnchorX = anchorX + Math.cos(angle) * wingPushX;
+    const fromAnchorY = anchorY + Math.sin(angle) * wingPushY;
+    const fromOrbitX = origin.x + Math.cos(angle) * outerRx;
+    const fromOrbitY = origin.y + Math.sin(angle) * outerRy;
+
+    // Pick whichever candidate sits further outside the primary orbit so chord-spanning branches never trap inside
+    const anchorDist = Math.hypot(fromAnchorX - origin.x, fromAnchorY - origin.y);
+    const orbitDist = Math.hypot(fromOrbitX - origin.x, fromOrbitY - origin.y);
+
     centers.set(branch.id, {
-      x: anchorX + Math.cos(angle) * wingPushX,
-      y: anchorY + Math.sin(angle) * wingPushY,
+      x: orbitDist >= anchorDist ? fromOrbitX : fromAnchorX,
+      y: orbitDist >= anchorDist ? fromOrbitY : fromAnchorY,
     });
   });
 

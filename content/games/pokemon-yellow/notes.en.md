@@ -1,3 +1,6 @@
+## Design Soul
+Combine steep 0×–4× type multipliers with strict 4-move and 6-party capacity limits so no single Pokémon can cover every threat—then make HP weakening and status conditions serve **both** victory and capture, turning combat itself into the engine that drives catching in the Core Loop and mono-type Gym exams plus Link Cable trading in the Meta Loop.
+
 ## Core Appeal
 - **Emotional Companion Anchor (Series-First Friendship):** Partner Pikachu refuses its Poké Ball, walks behind the player in the overworld with reactive portrait animations, and introduces the franchise's first friendship stat (0–255, starting at 90), turning RPG progression into an emotional bond.
 - **Dual-Track Rewards (Capture + Evolution):** Every wild encounter feeds either a leveling/evolution progression track or a collection/roster-expansion track, delivering frequent milestones.

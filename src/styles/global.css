@@ -17,6 +17,9 @@
   --accent-primary: #38bdf8;
   --accent-primary-soft: rgba(56, 189, 248, 0.12);
   --accent-gold: #f5b942;
+  --accent-signature: #f5b942;
+  --accent-signature-soft: rgba(245, 185, 66, 0.12);
+  --accent-signature-border: rgba(245, 185, 66, 0.42);
   --btn-bg: #eef2f7;
   --btn-text: #0a0d12;
   --btn-hover: #ffffff;
@@ -120,6 +123,9 @@
   --accent-primary: #0284c7;
   --accent-primary-soft: rgba(2, 132, 199, 0.08);
   --accent-gold: #b45309;
+  --accent-signature: #b45309;
+  --accent-signature-soft: rgba(217, 119, 6, 0.1);
+  --accent-signature-border: rgba(217, 119, 6, 0.42);
   --btn-bg: #0f172a;
   --btn-text: #ffffff;
   --btn-hover: #1e293b;
@@ -203,6 +209,7 @@ html {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);
+  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -367,6 +374,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .orbit-ring-spin,
   .brand-logo-link:hover .brand-logo-icon {
     animation: none;

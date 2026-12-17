@@ -1,7 +1,10 @@
 import type { SupportedLocale } from '../lib/types';
 import { normalizeBasePath } from '../lib/constants';
-import { zh, type UiDictionary } from './zh';
+import type { UiDictionary } from './types';
+import { zh } from './zh';
 import { en } from './en';
+
+export type { UiDictionary } from './types';
 
 export const DICTIONARIES: Record<SupportedLocale, UiDictionary> = {
   zh,

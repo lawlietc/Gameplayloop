@@ -1,0 +1,60 @@
+import type {
+  LoopEdgeType,
+  LoopNodeType,
+  SourceType,
+  VerificationState,
+} from '../lib/types';
+
+export interface UiDictionary {
+  siteName: string;
+  tagline: string;
+  navCatalog: string;
+  heroEyebrow: string;
+  heroTitle: string;
+  switchLocaleLabel: string;
+  themeDarkLabel: string;
+  themeLightLabel: string;
+  themeToggleAria: string;
+  viewLoopLabel: string;
+  viewFlowLabel: string;
+  coreLoopBadge: string;
+  signatureLoopBadge: string;
+  metaLoopBadge: string;
+  zoomFromLabel: (nodeLabel: string) => string;
+  jumpToSignature: string;
+  backToCatalog: string;
+  searchPlaceholder: string;
+  filterAll: string;
+  filterGenre: string;
+  filterPlatform: string;
+  filterMonetization: string;
+  resetFilters: string;
+  resultsCountTemplate: string;
+  emptyStateTitle: string;
+  emptyStateDesc: string;
+  updatedLabel: string;
+  playDemo: string;
+  hasMetaLoop: string;
+  hasSignatureAndMeta: string;
+  hasSignatureOnly: string;
+  coreOnly: string;
+  noMetaShort: string;
+  nodesUnit: string;
+  edgesUnit: string;
+  fallbackNotice: (resolvedLocale: string) => string;
+  notesFallbackNotice: (defaultLocale: string) => string;
+  sectionLoops: string;
+  sectionNotes: string;
+  sectionSources: string;
+  sectionTags: string;
+  releasePlatformsLabel: string;
+  searchByChipTitle: (term: string) => string;
+  legendNodes: string;
+  legendEdges: string;
+  nodeTypes: Record<LoopNodeType, string>;
+  edgeTypes: Record<LoopEdgeType, string>;
+  verification: Record<VerificationState, { label: string; desc: string }>;
+  sourceTypes: Record<SourceType, string>;
+  noCoverBadge: string;
+  footerNote: string;
+}

@@ -24,6 +24,15 @@
       "type": "string",
       "pattern": "^[a-z]{2}(?:-[A-Z]{2})?$"
     },
+    "releaseYear": {
+      "type": ["integer", "null"],
+      "minimum": 1970,
+      "maximum": 2100
+    },
+    "curationTrack": {
+      "type": ["string", "null"],
+      "enum": ["classic", "modern", "latest", null]
+    },
     "genres": {
       "type": "array",
       "minItems": 1,
@@ -36,6 +45,15 @@
     "platforms": {
       "type": "array",
       "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "releasePlatforms": {
+      "type": "array",
+      "maxItems": 20,
       "uniqueItems": true,
       "items": {
         "type": "string",
@@ -98,6 +116,12 @@
         "core": {
           "$ref": "#/definitions/loop"
         },
+        "signature": {
+          "oneOf": [
+            { "$ref": "#/definitions/signatureLoop" },
+            { "type": "null" }
+          ]
+        },
         "meta": {
           "oneOf": [
             { "$ref": "#/definitions/loop" },
@@ -136,6 +160,23 @@
     }
   },
   "definitions": {
+    "signatureLoop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nodes", "edges"],
+      "properties": {
+        "zoomFrom": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]+$"
+        },
+        "nodes": {
+          "$ref": "#/definitions/loop/properties/nodes"
+        },
+        "edges": {
+          "$ref": "#/definitions/loop/properties/edges"
+        }
+      }
+    },
     "loop": {
       "type": "object",
       "additionalProperties": false,

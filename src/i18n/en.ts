@@ -1,4 +1,4 @@
-import type { UiDictionary } from './zh';
+import type { UiDictionary } from './types';
 
 export const en: UiDictionary = {
   siteName: 'GamePlay Loop',
@@ -13,7 +13,10 @@ export const en: UiDictionary = {
   viewLoopLabel: 'Loop Orbit',
   viewFlowLabel: 'Flow DAG',
   coreLoopBadge: 'CORE LOOP',
+  signatureLoopBadge: 'SIGNATURE LOOP',
   metaLoopBadge: 'META LOOP',
+  zoomFromLabel: (nodeLabel) => `Zoom-in from Core: ${nodeLabel}`,
+  jumpToSignature: 'Inspect Signature Loop',
   backToCatalog: 'Back to catalog',
   searchPlaceholder: 'Search Chinese or English titles, mechanics, tags…',
   filterAll: 'All',
@@ -27,6 +30,8 @@ export const en: UiDictionary = {
   updatedLabel: 'Updated',
   playDemo: 'Play / Official Page',
   hasMetaLoop: 'Core + Meta',
+  hasSignatureAndMeta: 'Core · Signature · Meta',
+  hasSignatureOnly: 'Core + Signature',
   coreOnly: 'Core Only',
   noMetaShort: 'no meta',
   nodesUnit: 'nodes',
@@ -39,6 +44,8 @@ export const en: UiDictionary = {
   sectionNotes: 'Design Notes',
   sectionSources: 'Sources',
   sectionTags: 'Mechanic Tags',
+  releasePlatformsLabel: 'Release Platforms',
+  searchByChipTitle: (term) => `Search catalog for "${term}"`,
   legendNodes: 'Node Roles',
   legendEdges: 'Edge Semantics',
   nodeTypes: {

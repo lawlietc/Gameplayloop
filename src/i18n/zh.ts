@@ -1,56 +1,6 @@
-import type {
-  LoopEdgeType,
-  LoopNodeType,
-  SourceType,
-  VerificationState,
-} from '../lib/types';
+import type { UiDictionary } from './types';
 
-export interface UiDictionary {
-  siteName: string;
-  tagline: string;
-  navCatalog: string;
-  heroEyebrow: string;
-  heroTitle: string;
-  switchLocaleLabel: string;
-  themeDarkLabel: string;
-  themeLightLabel: string;
-  themeToggleAria: string;
-  viewLoopLabel: string;
-  viewFlowLabel: string;
-  coreLoopBadge: string;
-  metaLoopBadge: string;
-  backToCatalog: string;
-  searchPlaceholder: string;
-  filterAll: string;
-  filterGenre: string;
-  filterPlatform: string;
-  filterMonetization: string;
-  resetFilters: string;
-  resultsCountTemplate: string;
-  emptyStateTitle: string;
-  emptyStateDesc: string;
-  updatedLabel: string;
-  playDemo: string;
-  hasMetaLoop: string;
-  coreOnly: string;
-  noMetaShort: string;
-  nodesUnit: string;
-  edgesUnit: string;
-  fallbackNotice: (resolvedLocale: string) => string;
-  notesFallbackNotice: (defaultLocale: string) => string;
-  sectionLoops: string;
-  sectionNotes: string;
-  sectionSources: string;
-  sectionTags: string;
-  legendNodes: string;
-  legendEdges: string;
-  nodeTypes: Record<LoopNodeType, string>;
-  edgeTypes: Record<LoopEdgeType, string>;
-  verification: Record<VerificationState, { label: string; desc: string }>;
-  sourceTypes: Record<SourceType, string>;
-  noCoverBadge: string;
-  footerNote: string;
-}
+export type { UiDictionary } from './types';
 
 export const zh: UiDictionary = {
   siteName: 'GamePlay Loop',
@@ -65,7 +15,10 @@ export const zh: UiDictionary = {
   viewLoopLabel: '环形循环',
   viewFlowLabel: '流程图',
   coreLoopBadge: 'CORE LOOP',
+  signatureLoopBadge: '标志性循环',
   metaLoopBadge: 'META LOOP',
+  zoomFromLabel: (nodeLabel) => `展开自核心循环：${nodeLabel}`,
+  jumpToSignature: '展开标志性循环',
   backToCatalog: '返回目录',
   searchPlaceholder: '搜索中英文游戏名、机制或标签…',
   filterAll: '全部',
@@ -79,6 +32,8 @@ export const zh: UiDictionary = {
   updatedLabel: '更新于',
   playDemo: '试玩 / 官方页面',
   hasMetaLoop: '含局外循环',
+  hasSignatureAndMeta: '核心 · 标志 · 局外',
+  hasSignatureOnly: '核心 + 标志',
   coreOnly: '仅核心循环',
   noMetaShort: '无局外环',
   nodesUnit: '节点',
@@ -91,6 +46,8 @@ export const zh: UiDictionary = {
   sectionNotes: '深度机制拆解',
   sectionSources: '参考来源',
   sectionTags: '机制标签',
+  releasePlatformsLabel: '发售平台',
+  searchByChipTitle: (term) => `在游戏库中搜索“${term}”`,
   legendNodes: '节点类型',
   legendEdges: '连线语义',
   nodeTypes: {

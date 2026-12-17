@@ -232,4 +232,110 @@ describe('validateContent seam', () => {
     expect(invalidResult.valid).toBe(false);
     expect(invalidResult.issues.some((i) => i.code === 'LOCALE_ORPHAN_TAG')).toBe(true);
   });
+
+  it('validates optional loops.signature with zoomFrom, focusSummary, releaseYear, and curationTrack', () => {
+    const root = createTempRoot();
+    const gameDir = writeMinimalValidGame(root, 'three-layer-game');
+    const dataPath = path.join(gameDir, 'data.json');
+    const locPath = path.join(gameDir, 'locales', 'zh.json');
+
+    const raw = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+    raw.releaseYear = 1998;
+    raw.curationTrack = 'classic';
+    raw.releasePlatforms = ['Game Boy', 'Nintendo 3DS'];
+    raw.loops.signature = {
+      zoomFrom: 'slide',
+      nodes: [
+        { id: 'plan', type: 'decision' },
+        { id: 'chain', type: 'action' },
+      ],
+      edges: [
+        { id: 'plan-chain', source: 'plan', target: 'chain', type: 'flow' },
+        { id: 'chain-plan', source: 'chain', target: 'plan', type: 'feedback' },
+      ],
+    };
+    writeJson(dataPath, raw);
+
+    const loc = JSON.parse(fs.readFileSync(locPath, 'utf8'));
+    loc.loops.signature = {
+      title: '标志性循环 · 连消决策',
+      focusSummary: '通过预判两步落点触发连环合并，是本作区别于普通滑块的核心张力。',
+      nodes: {
+        plan: { label: '预判落点', detail: '保持最大数字锁定角落。' },
+        chain: { label: '连环合并', detail: '一次滑动触发多级合成。' },
+      },
+      edges: {
+        'plan-chain': '执行滑动',
+        'chain-plan': '棋盘刷新',
+      },
+    };
+    writeJson(locPath, loc);
+
+    const validResult = validateContent(root);
+    expect(validResult.issues).toEqual([]);
+    expect(validResult.valid).toBe(true);
+  });
+
+  it('rejects invalid zoomFrom, missing/orphan signature locales, and signature node/edge drift', () => {
+    const root = createTempRoot();
+    const gameDir = writeMinimalValidGame(root, 'bad-signature');
+    const dataPath = path.join(gameDir, 'data.json');
+    const locPath = path.join(gameDir, 'locales', 'zh.json');
+
+    // Case 1: orphan signature in locale when data.json has no signature
+    const locOrphan = JSON.parse(fs.readFileSync(locPath, 'utf8'));
+    locOrphan.loops.signature = {
+      title: '多余标志性循环',
+      nodes: { x: { label: 'X' } },
+      edges: {},
+    };
+    writeJson(locPath, locOrphan);
+    const orphanRes = validateContent(root);
+    expect(orphanRes.valid).toBe(false);
+    expect(orphanRes.issues.some((i) => i.code === 'LOCALE_ORPHAN_SIGNATURE')).toBe(true);
+
+    // Case 2: data.json defines signature with invalid zoomFrom, while locale omits signature
+    const raw = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+    raw.curationTrack = 'invalid-track';
+    raw.loops.signature = {
+      zoomFrom: 'non-existent-core-node',
+      nodes: [
+        { id: 's1', type: 'action' },
+        { id: 's2', type: 'challenge' },
+      ],
+      edges: [{ id: 's1-s2', source: 's1', target: 's2', type: 'risk' }],
+    };
+    writeJson(dataPath, raw);
+    delete locOrphan.loops.signature;
+    writeJson(locPath, locOrphan);
+
+    const missingRes = validateContent(root);
+    expect(missingRes.valid).toBe(false);
+    expect(missingRes.issues.some((i) => i.code === 'SCHEMA_ERROR')).toBe(true);
+    expect(missingRes.issues.some((i) => i.code === 'INVALID_ZOOM_FROM')).toBe(true);
+    expect(missingRes.issues.some((i) => i.code === 'LOCALE_MISSING_SIGNATURE')).toBe(true);
+
+    // Case 3: signature locale node/edge parity mismatch
+    raw.curationTrack = 'modern';
+    raw.loops.signature.zoomFrom = 'slide';
+    writeJson(dataPath, raw);
+    locOrphan.loops.signature = {
+      title: '漂移标志性循环',
+      nodes: {
+        s1: { label: '节点1' },
+        ghost: { label: '幽灵节点' },
+      },
+      edges: {
+        'ghost-edge': '幽灵边',
+      },
+    };
+    writeJson(locPath, locOrphan);
+
+    const driftRes = validateContent(root);
+    expect(driftRes.valid).toBe(false);
+    expect(driftRes.issues.some((i) => i.code === 'LOCALE_MISSING_NODE')).toBe(true);
+    expect(driftRes.issues.some((i) => i.code === 'LOCALE_ORPHAN_NODE')).toBe(true);
+    expect(driftRes.issues.some((i) => i.code === 'LOCALE_MISSING_EDGE')).toBe(true);
+    expect(driftRes.issues.some((i) => i.code === 'LOCALE_ORPHAN_EDGE')).toBe(true);
+  });
 });

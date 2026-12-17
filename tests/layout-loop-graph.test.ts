@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import path from 'node:path';
-import { loadGameById } from '../src/lib/games';
+import { listGameIds, loadGameById } from '../src/lib/games';
 import {
   layoutLoopGraph,
   NODE_STYLE_MAP,
@@ -193,15 +193,51 @@ describe('layoutLoopGraph seam', () => {
     assertNoEdgeLabelOverlaps(result, 'linear-cyclic');
   });
 
+  it('places chord-spanning parallel branch wings cleanly outside a 5-node primary ring without overlaps', () => {
+    const parallelBranchLoop: ResolvedLoop = {
+      title: '5-Node Ring + Parallel Branch',
+      nodes: [
+        { id: 'n1', type: 'action', label: 'Step 1' },
+        { id: 'n2', type: 'decision', label: 'Step 2' },
+        { id: 'n3', type: 'challenge', label: 'Parallel A' },
+        { id: 'n4', type: 'reward', label: 'Parallel B' },
+        { id: 'n5', type: 'progression', label: 'Step 5' },
+        { id: 'n6', type: 'decision', label: 'Step 6' },
+      ],
+      edges: [
+        { id: 'e1', source: 'n1', target: 'n2', type: 'flow', label: 'Enter' },
+        { id: 'e2', source: 'n2', target: 'n3', type: 'risk', label: 'Branch A' },
+        { id: 'e3', source: 'n2', target: 'n4', type: 'flow', label: 'Branch B' },
+        { id: 'e4', source: 'n3', target: 'n5', type: 'feedback', label: 'Merge A' },
+        { id: 'e5', source: 'n4', target: 'n5', type: 'feedback', label: 'Merge B' },
+        { id: 'e6', source: 'n5', target: 'n6', type: 'feedback', label: 'Advance' },
+        { id: 'e7', source: 'n6', target: 'n1', type: 'flow', label: 'Loop back' },
+      ],
+    };
+
+    const result = layoutLoopGraph(parallelBranchLoop, { mode: 'cyclic' });
+    assertNoOverlaps(result);
+    assertNoEdgeLabelOverlaps(result, 'parallel-branch-5-ring');
+  });
+
   it('guarantees zero edge-label overlaps with other labels, nodes, and orbital hub across all repository games', () => {
     const repoGamesDir = path.resolve(process.cwd(), 'content', 'games');
-    for (const gameId of ['vampire-survivors', 'pokemon-yellow']) {
+    const gameIds = listGameIds(repoGamesDir);
+    expect(gameIds.length).toBeGreaterThanOrEqual(2);
+
+    for (const gameId of gameIds) {
       for (const locale of ['zh', 'en'] as const) {
         const game = loadGameById(gameId, locale, repoGamesDir)!;
         for (const mode of ['cyclic', 'flow'] as const) {
           const coreLayout = layoutLoopGraph(game.loops.core, { mode });
           assertNoOverlaps(coreLayout);
           assertNoEdgeLabelOverlaps(coreLayout, `${gameId}/${locale}/core/${mode}`);
+
+          if (game.loops.signature) {
+            const sigLayout = layoutLoopGraph(game.loops.signature, { mode });
+            assertNoOverlaps(sigLayout);
+            assertNoEdgeLabelOverlaps(sigLayout, `${gameId}/${locale}/signature/${mode}`);
+          }
 
           if (game.loops.meta) {
             const metaLayout = layoutLoopGraph(game.loops.meta, { mode });

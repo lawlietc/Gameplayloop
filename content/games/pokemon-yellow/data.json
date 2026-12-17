@@ -1,8 +1,11 @@
 {
   "id": "pokemon-yellow",
   "defaultLocale": "zh",
+  "releaseYear": 1998,
+  "curationTrack": "classic",
   "genres": ["RPG", "Turn-Based", "Monster Taming", "Adventure"],
   "platforms": ["Handheld"],
+  "releasePlatforms": ["Game Boy", "Nintendo 3DS"],
   "monetization": ["Buy-to-Play"],
   "tags": ["creature-collector", "type-matchup", "gym-progression", "pikachu-friendship", "link-cable-trade"],
   "coreDrivers": ["collection", "progression", "strategy", "companionship", "social-exchange"],
@@ -14,17 +17,37 @@
       "nodes": [
         { "id": "explore", "type": "action" },
         { "id": "battle", "type": "decision" },
-        { "id": "capture", "type": "challenge" },
         { "id": "grow", "type": "reward" },
-        { "id": "party", "type": "progression" }
+        { "id": "train", "type": "progression" },
+        { "id": "party", "type": "decision" },
+        { "id": "capture", "type": "challenge" }
       ],
       "edges": [
         { "id": "explore-battle", "source": "explore", "target": "battle", "type": "flow" },
         { "id": "battle-capture", "source": "battle", "target": "capture", "type": "risk" },
         { "id": "battle-grow", "source": "battle", "target": "grow", "type": "flow" },
-        { "id": "capture-party", "source": "capture", "target": "party", "type": "feedback" },
-        { "id": "grow-party", "source": "grow", "target": "party", "type": "feedback" },
+        { "id": "capture-train", "source": "capture", "target": "train", "type": "feedback" },
+        { "id": "grow-train", "source": "grow", "target": "train", "type": "feedback" },
+        { "id": "train-party", "source": "train", "target": "party", "type": "feedback" },
         { "id": "party-explore", "source": "party", "target": "explore", "type": "flow" }
+      ]
+    },
+    "signature": {
+      "zoomFrom": "battle",
+      "nodes": [
+        { "id": "scout", "type": "decision" },
+        { "id": "tactic", "type": "action" },
+        { "id": "resolve", "type": "challenge" },
+        { "id": "catch_window", "type": "challenge" },
+        { "id": "shift", "type": "reward" }
+      ],
+      "edges": [
+        { "id": "scout-tactic", "source": "scout", "target": "tactic", "type": "flow" },
+        { "id": "tactic-resolve", "source": "tactic", "target": "resolve", "type": "flow" },
+        { "id": "tactic-catch", "source": "tactic", "target": "catch_window", "type": "risk" },
+        { "id": "resolve-shift", "source": "resolve", "target": "shift", "type": "feedback" },
+        { "id": "catch-shift", "source": "catch_window", "target": "shift", "type": "risk" },
+        { "id": "shift-scout", "source": "shift", "target": "scout", "type": "flow" }
       ]
     },
     "meta": {
@@ -62,5 +85,5 @@
       "type": "wiki"
     }
   ],
-  "updatedAt": "2026-12-12"
+  "updatedAt": "2026-12-17"
 }

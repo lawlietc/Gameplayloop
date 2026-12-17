@@ -10,7 +10,7 @@ import {
   translatePlatform,
   withBase,
 } from '../../../i18n';
-import { listGameIds, loadGameById } from '../../../lib/games';
+import { buildCatalogSearchUrl, listGameIds, loadGameById } from '../../../lib/games';
 import { VERIFICATION_BADGE_STYLES } from '../../../lib/constants';
 import { NODE_STYLE_MAP } from '../../../lib/layout-loop-graph';
 import { SUPPORTED_LOCALES, type SupportedLocale } from '../../../lib/types';
@@ -36,13 +36,49 @@ if (!game) {
 
 const dict = getDictionary(lang);
 const otherLocale = getOtherLocale(lang);
+const catalogHref = withBase(`${lang}/`);
 const verificationMeta = dict.verification[game.verification];
 const badgeStyle = VERIFICATION_BADGE_STYLES[game.verification];
+const displayReleasePlatforms =
+  game.releasePlatforms.length > 0
+    ? game.releasePlatforms
+    : game.platforms.map((platform) => translatePlatform(platform, lang));
 
 const loopSections = [
-  { key: 'core' as const, hubBadge: dict.coreLoopBadge, loop: game.loops.core },
+  {
+    key: 'core' as const,
+    anchorId: 'loop-core',
+    hubBadge: dict.coreLoopBadge,
+    loop: game.loops.core,
+    isSignature: false,
+    zoomFrom: undefined as string | undefined,
+    zoomFromLabel: undefined as string | undefined,
+  },
+  ...(game.loops.signature
+    ? [
+        {
+          key: 'signature' as const,
+          anchorId: 'loop-signature',
+          hubBadge: dict.signatureLoopBadge,
+          loop: game.loops.signature,
+          isSignature: true,
+          zoomFrom: game.loops.signature.zoomFrom,
+          zoomFromLabel: game.loops.signature.zoomFromLabel,
+        },
+      ]
+    : []),
   ...(game.loops.meta
-    ? [{ key: 'meta' as const, hubBadge: dict.metaLoopBadge, loop: game.loops.meta }]
+    ? [
+        {
+          key: 'meta' as const,
+          anchorId: 'loop-meta',
+          hubBadge: dict.metaLoopBadge,
+          loop: game.loops.meta,
+          isSignature: false,
+          zoomFrom: undefined as string | undefined,
+          zoomFromLabel: undefined as string | undefined,
+        },
+      ]
     : []),
 ];
 ---
@@ -112,7 +148,23 @@ const loopSections = [
     class="hud-frame mb-6 rounded-xl border px-5 py-4"
     style="border-color: var(--border-subtle); background-color: var(--bg-surface);"
   >
-    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div class="flex items-start gap-4 sm:items-center">
+      {game.cover && (
+        <div
+          class="shrink-0 overflow-hidden rounded-lg border"
+          style="border-color: var(--border-subtle); background-color: var(--bg-subtle);"
+        >
+          <img
+            src={game.cover}
+            alt={game.title}
+            loading="eager"
+            referrerpolicy="no-referrer"
+            onerror="this.parentElement.style.display='none'"
+            class="block h-24 w-auto max-w-28 object-cover sm:h-28"
+          />
+        </div>
+      )}
+
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2.5">
           <h1
@@ -121,69 +173,118 @@ const loopSections = [
           >
             {game.title}
           </h1>
+          {game.releaseYear && (
+            <span
+              class="rounded border px-2 py-0.5 font-mono-meta text-[11px] font-medium"
+              style="border-color: var(--border-subtle); background-color: var(--bg-canvas); color: var(--text-muted);"
+            >
+              {game.releaseYear}
+            </span>
+          )}
           <div class="flex flex-wrap items-center gap-1.5">
-            {game.genres.map((genre) => (
-              <span
-                class="rounded border px-2 py-0.5 text-[11px] font-medium"
-                style="border-color: var(--border-subtle); background-color: var(--bg-elevated); color: var(--text-primary);"
-              >
-                {translateGenre(genre, lang)}
-              </span>
-            ))}
-            {game.platforms.map((platform) => (
-              <span
-                class="rounded border px-2 py-0.5 font-mono-meta text-[11px]"
-                style="border-color: var(--border-subtle); background-color: var(--bg-canvas); color: var(--text-secondary);"
-              >
-                {translatePlatform(platform, lang)}
-              </span>
-            ))}
-            {game.monetization.map((model) => (
-              <span
-                class="rounded border px-2 py-0.5 font-mono-meta text-[11px]"
-                style="border-color: var(--chip-monet-border); background-color: var(--chip-monet-bg); color: var(--chip-monet-text);"
-              >
-                {translateMonetization(model, lang)}
-              </span>
-            ))}
+            {game.genres.map((genre) => {
+              const label = translateGenre(genre, lang);
+              return (
+                <a
+                  href={buildCatalogSearchUrl(catalogHref, label)}
+                  title={dict.searchByChipTitle(label)}
+                  class="rounded border px-2 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-80"
+                  style="border-color: var(--border-subtle); background-color: var(--bg-elevated); color: var(--text-primary);"
+                >
+                  {label}
+                </a>
+              );
+            })}
+            {game.monetization.map((model) => {
+              const label = translateMonetization(model, lang);
+              return (
+                <a
+                  href={buildCatalogSearchUrl(catalogHref, label)}
+                  title={dict.searchByChipTitle(label)}
+                  class="rounded border px-2 py-0.5 font-mono-meta text-[11px] transition-opacity hover:opacity-80"
+                  style="border-color: var(--chip-monet-border); background-color: var(--chip-monet-bg); color: var(--chip-monet-text);"
+                >
+                  {label}
+                </a>
+              );
+            })}
           </div>
         </div>
 
         <p class="mt-1.5 max-w-4xl text-sm leading-snug" style="color: var(--text-secondary);">
           {game.summary}
         </p>
-      </div>
 
-      {game.cover && (
-        <img
-          src={game.cover}
-          alt={game.title}
-          class="h-20 w-36 shrink-0 rounded-lg border object-cover"
-          style="border-color: var(--border-subtle);"
-        />
-      )}
+        {displayReleasePlatforms.length > 0 && (
+          <div class="mt-2 flex flex-wrap items-center gap-1.5">
+            <span
+              class="font-mono-meta text-[10px] font-medium uppercase tracking-wider"
+              style="color: var(--text-muted);"
+            >
+              {dict.releasePlatformsLabel}:
+            </span>
+            {displayReleasePlatforms.map((platformLabel) => (
+              <a
+                href={buildCatalogSearchUrl(catalogHref, platformLabel)}
+                title={dict.searchByChipTitle(platformLabel)}
+                class="rounded border px-2 py-0.5 font-mono-meta text-[11px] transition-opacity hover:opacity-80"
+                style="border-color: var(--border-subtle); background-color: var(--bg-canvas); color: var(--text-secondary);"
+              >
+                {platformLabel}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   </section>
 
   <section class="mb-12 space-y-10">
-    {loopSections.map(({ key, hubBadge, loop }) => (
-      <div class="space-y-3.5" data-loop={key}>
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
+    {loopSections.map(({ key, anchorId, hubBadge, loop, isSignature, zoomFrom, zoomFromLabel }) => (
+      <div id={anchorId} class="scroll-mt-20 space-y-3.5" data-loop={key}>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2.5">
             <span
               class="rounded border px-2 py-0.5 font-mono-meta text-[10px] font-semibold uppercase tracking-widest"
-              style="border-color: var(--border-hud); background-color: var(--accent-primary-soft); color: var(--accent-primary);"
+              style={
+                isSignature
+                  ? 'border-color: var(--accent-signature-border); background-color: var(--accent-signature-soft); color: var(--accent-signature);'
+                  : 'border-color: var(--border-hud); background-color: var(--accent-primary-soft); color: var(--accent-primary);'
+              }
             >
               {hubBadge}
             </span>
             <h2 class="font-display text-lg font-bold" style="color: var(--text-primary);">
               {loop.title}
             </h2>
+            {isSignature && zoomFrom && zoomFromLabel && (
+              <a
+                href={`#core-node-${zoomFrom}`}
+                class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono-meta text-[11px] transition-opacity hover:opacity-85"
+                style="border-color: var(--accent-signature-border); background-color: var(--accent-signature-soft); color: var(--accent-signature);"
+              >
+                <span aria-hidden="true">↗</span>
+                {dict.zoomFromLabel(zoomFromLabel)}
+              </a>
+            )}
           </div>
           <span class="font-mono-meta text-xs" style="color: var(--text-muted);">
             {loop.nodes.length} {dict.nodesUnit} · {loop.edges.length} {dict.edgesUnit}
           </span>
         </div>
+
+        {loop.focusSummary && (
+          <p
+            class="rounded-r-lg border-l-2 px-3.5 py-2 text-xs leading-relaxed sm:text-[13px]"
+            style={
+              isSignature
+                ? 'border-color: var(--accent-signature); background-color: var(--accent-signature-soft); color: var(--text-primary);'
+                : 'border-color: var(--accent-primary); background-color: var(--accent-primary-soft); color: var(--text-primary);'
+            }
+          >
+            {loop.focusSummary}
+          </p>
+        )}
 
         <LoopGraph
           client:visible
@@ -200,22 +301,36 @@ const loopSections = [
         <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {loop.nodes.map((node, index) => {
             const palette = NODE_STYLE_MAP[node.type];
+            const isZoomTarget = key === 'core' && game.loops.signature?.zoomFrom === node.id;
             return (
               <div
-                class="rounded-lg border p-3.5"
-                style={`border-color:var(--border-subtle);background-color:var(--bg-surface);border-left:3px solid ${palette.accent};`}
+                id={key === 'core' ? `core-node-${node.id}` : undefined}
+                class="scroll-mt-24 rounded-lg border p-3.5"
+                style={`border-color:${isZoomTarget ? 'var(--accent-signature-border)' : 'var(--border-subtle)'};background-color:var(--bg-surface);border-left:3px solid ${palette.accent};`}
               >
                 <div class="mb-1.5 flex items-center justify-between gap-2">
                   <span class="font-mono-meta text-[10px]" style="color: var(--text-muted);">
                     {String(index + 1).padStart(2, '0')}
                   </span>
-                  <span
-                    style={`background-color:${palette.bg};border-color:${palette.border};color:${palette.text};`}
-                    class="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono-meta text-[10px] font-medium"
-                  >
-                    <NodeRoleIcon type={node.type} size={10} />
-                    {dict.nodeTypes[node.type]}
-                  </span>
+                  <div class="flex items-center gap-1.5">
+                    {isZoomTarget && (
+                      <a
+                        href="#loop-signature"
+                        class="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono-meta text-[10px] font-medium transition-opacity hover:opacity-85"
+                        style="border-color: var(--accent-signature-border); background-color: var(--accent-signature-soft); color: var(--accent-signature);"
+                      >
+                        <span aria-hidden="true">↓</span>
+                        {dict.jumpToSignature}
+                      </a>
+                    )}
+                    <span
+                      style={`background-color:${palette.bg};border-color:${palette.border};color:${palette.text};`}
+                      class="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono-meta text-[10px] font-medium"
+                    >
+                      <NodeRoleIcon type={node.type} size={10} />
+                      {dict.nodeTypes[node.type]}
+                    </span>
+                  </div>
                 </div>
                 <div class="text-xs font-semibold sm:text-[13px]" style="color: var(--text-primary);">
                   {node.label}
@@ -302,14 +417,19 @@ const loopSections = [
         {dict.sectionTags}
       </h2>
       <div class="flex flex-wrap gap-2">
-        {game.tags.map((tag) => (
-          <span
-            class="rounded-full border px-2.5 py-0.5 font-mono-meta text-[11px]"
-            style="border-color: var(--border-subtle); background-color: var(--bg-elevated); color: var(--text-secondary);"
-          >
-            #{game.tagLabels[tag] ?? tag}
-          </span>
-        ))}
+        {game.tags.map((tag) => {
+          const label = game.tagLabels[tag] ?? tag;
+          return (
+            <a
+              href={buildCatalogSearchUrl(catalogHref, label)}
+              title={dict.searchByChipTitle(label)}
+              class="rounded-full border px-2.5 py-0.5 font-mono-meta text-[11px] transition-opacity hover:opacity-80"
+              style="border-color: var(--border-subtle); background-color: var(--bg-elevated); color: var(--text-secondary);"
+            >
+              #{label}
+            </a>
+          );
+        })}
       </div>
     </div>
   </section>

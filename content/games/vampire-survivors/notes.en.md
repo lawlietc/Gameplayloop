@@ -1,3 +1,6 @@
+## Design Soul
+Strip combat input down to pure directional movement so 100% of cognitive load shifts into spatial gem-greed micro-decisions and 6+6 weapon-evolution synergies—then feed every run's gold straight into zero-penalty meta PowerUps that convert early failure into unstoppable screen-clearing runs.
+
 ## Core Appeal
 - **Radical Input Reduction:** Removing aiming and firing buttons focuses 100% of player attention on spatial positioning and build decisions, lowering the onboarding barrier to near zero.
 - **Arcade/Slot-Machine Juice:** Inspired by arcade and casino feedback design, rapid early level-ups, rhythmic gem pickup chimes, and 1/3/5-item chest fanfare deliver relentless dopamine hits within the first 5 minutes.

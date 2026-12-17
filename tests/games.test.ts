@@ -2,7 +2,12 @@ import { describe, it, expect, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { loadGames, loadGameById, filterGames } from '../src/lib/games';
+import {
+  loadGames,
+  loadGameById,
+  filterGames,
+  parseCatalogQueryFromSearch,
+} from '../src/lib/games';
 import {
   translateGenre,
   translatePlatform,
@@ -194,5 +199,131 @@ describe('bilingual content loader & filter seam', () => {
     expect(filterGames(zhGames, { search: '皮卡丘亲密度' }).map((g) => g.id)).toEqual([
       'pokemon-yellow',
     ]);
+  });
+
+  it('loads optional signature loop with resolved zoomFromLabel, focusSummary, releaseYear, and curationTrack', () => {
+    const root = createTempRoot();
+    const gameDir = path.join(root, 'signature-demo');
+
+    writeJson(path.join(gameDir, 'data.json'), {
+      id: 'signature-demo',
+      defaultLocale: 'en',
+      releaseYear: 2019,
+      curationTrack: 'modern',
+      genres: ['Action'],
+      platforms: ['PC'],
+      monetization: ['Buy-to-Play'],
+      tags: ['parry'],
+      verification: 'verified',
+      playUrl: null,
+      cover: null,
+      loops: {
+        core: {
+          nodes: [
+            { id: 'explore', type: 'action' },
+            { id: 'combat', type: 'challenge' },
+          ],
+          edges: [
+            { id: 'e1', source: 'explore', target: 'combat' },
+            { id: 'e2', source: 'combat', target: 'explore', type: 'feedback' },
+          ],
+        },
+        signature: {
+          zoomFrom: 'combat',
+          nodes: [
+            { id: 'read', type: 'decision' },
+            { id: 'deflect', type: 'action' },
+            { id: 'deathblow', type: 'reward' },
+          ],
+          edges: [
+            { id: 's1', source: 'read', target: 'deflect' },
+            { id: 's2', source: 'deflect', target: 'deathblow', type: 'feedback' },
+            { id: 's3', source: 'deathblow', target: 'read' },
+          ],
+        },
+        meta: null,
+      },
+      sources: [{ title: 'Playtest', url: 'https://example.com', type: 'playtest' }],
+      updatedAt: '2026-12-17',
+    });
+
+    writeJson(path.join(gameDir, 'locales', 'en.json'), {
+      title: 'Signature Demo',
+      summary: 'A demo verifying signature loop loading.',
+      loops: {
+        core: {
+          title: 'Core Loop',
+          nodes: {
+            explore: { label: 'Explore Map' },
+            combat: { label: 'Duel Enemies' },
+          },
+          edges: {
+            e1: 'Engage',
+            e2: 'Advance',
+          },
+        },
+        signature: {
+          title: 'Signature Loop · Deflect & Posture',
+          focusSummary: 'Defense turns directly into offense through rhythmic posture damage.',
+          nodes: {
+            read: { label: 'Read Tells' },
+            deflect: { label: 'Timed Deflect' },
+            deathblow: { label: 'Posture Deathblow' },
+          },
+          edges: {
+            s1: 'Parry window',
+            s2: 'Fill posture bar',
+            s3: 'Next phase',
+          },
+        },
+      },
+    });
+
+    const loaded = loadGameById('signature-demo', 'en', root);
+    expect(loaded).not.toBeNull();
+    expect(loaded?.releaseYear).toBe(2019);
+    expect(loaded?.curationTrack).toBe('modern');
+    expect(loaded?.loops.signature).not.toBeNull();
+    expect(loaded?.loops.signature?.zoomFrom).toBe('combat');
+    expect(loaded?.loops.signature?.zoomFromLabel).toBe('Duel Enemies');
+    expect(loaded?.loops.signature?.focusSummary).toContain('posture damage');
+    expect(loaded?.loops.signature?.nodes).toHaveLength(3);
+  });
+
+  it('loads and searches releasePlatforms and parses catalog ?q= URL search queries', () => {
+    const repoGamesDir = path.resolve(process.cwd(), 'content', 'games');
+    const zhGames = loadGames('zh', repoGamesDir);
+    const pkZh = loadGameById('pokemon-yellow', 'zh', repoGamesDir)!;
+    const vsZh = loadGameById('vampire-survivors', 'zh', repoGamesDir)!;
+
+    expect(pkZh.releasePlatforms).toContain('Game Boy');
+    expect(vsZh.releasePlatforms).toEqual(
+      expect.arrayContaining(['PC', 'Nintendo Switch', 'PS5']),
+    );
+
+    // Clicking any releasePlatform or localized tag label must match in filterGames
+    expect(filterGames(zhGames, { search: 'Game Boy' }).map((g) => g.id)).toEqual([
+      'pokemon-yellow',
+    ]);
+    expect(filterGames(zhGames, { search: 'Nintendo Switch' }).map((g) => g.id)).toEqual([
+      'vampire-survivors',
+    ]);
+    expect(filterGames(zhGames, { search: pkZh.tagLabels['type-matchup'] }).map((g) => g.id)).toEqual([
+      'pokemon-yellow',
+    ]);
+
+    // URL query parsing for clickable tag navigation into catalog
+    expect(parseCatalogQueryFromSearch('?q=%E5%B1%9E%E6%80%A7%E5%85%8B%E5%88%B6')).toEqual({
+      search: '属性克制',
+      genre: '',
+      platform: '',
+      monetization: '',
+    });
+    expect(parseCatalogQueryFromSearch('?q=Game+Boy&genre=RPG')).toEqual({
+      search: 'Game Boy',
+      genre: 'RPG',
+      platform: '',
+      monetization: '',
+    });
   });
 });
