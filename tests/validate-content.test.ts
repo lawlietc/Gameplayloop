@@ -27,7 +27,15 @@ function writeMinimalValidGame(rootDir: string, gameId = 'sample-game') {
     monetization: ['Free'],
     tags: ['minimal'],
     coreDrivers: ['mastery'],
+    authorship: 'human',
     verification: 'verified',
+    verifiedBy: [
+      {
+        name: 'lawlietc',
+        url: 'https://github.com/lawlietc',
+        date: '2026-12-12',
+      },
+    ],
     playUrl: 'https://example.com/play',
     cover: null,
     loops: {
@@ -337,5 +345,63 @@ describe('validateContent seam', () => {
     expect(driftRes.issues.some((i) => i.code === 'LOCALE_ORPHAN_NODE')).toBe(true);
     expect(driftRes.issues.some((i) => i.code === 'LOCALE_MISSING_EDGE')).toBe(true);
     expect(driftRes.issues.some((i) => i.code === 'LOCALE_ORPHAN_EDGE')).toBe(true);
+  });
+
+  it('validates decoupled authorship, verification, and verifiedBy attribution integrity', () => {
+    const root = createTempRoot();
+    const gameDir = writeMinimalValidGame(root, 'provenance-check');
+    const dataPath = path.join(gameDir, 'data.json');
+
+    // Valid: AI-drafted & unverified (no verifiedBy)
+    const raw = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+    raw.authorship = 'ai';
+    raw.verification = 'unverified';
+    delete raw.verifiedBy;
+    writeJson(dataPath, raw);
+    expect(validateContent(root).issues).toEqual([]);
+
+    // Valid: human-ai & verified with multiple verifiers including optional note
+    raw.authorship = 'human-ai';
+    raw.verification = 'verified';
+    raw.verifiedBy = [
+      {
+        name: 'lawlietc',
+        url: 'https://github.com/lawlietc',
+        date: '2026-12-17',
+        note: 'Playtested core loop and verified node transitions.',
+      },
+      {
+        name: 'Designer B',
+        url: 'https://example.org/designer-b',
+      },
+    ];
+    writeJson(dataPath, raw);
+    expect(validateContent(root).issues).toEqual([]);
+
+    // Invalid: verified without any verifiedBy entries
+    raw.verifiedBy = [];
+    writeJson(dataPath, raw);
+    const missingVerifierRes = validateContent(root);
+    expect(missingVerifierRes.valid).toBe(false);
+    expect(missingVerifierRes.issues.some((i) => i.code === 'VERIFIED_MISSING_VERIFIER')).toBe(true);
+
+    // Invalid: unverified with non-empty verifiedBy
+    raw.verification = 'unverified';
+    raw.verifiedBy = [{ name: 'lawlietc', url: 'https://github.com/lawlietc' }];
+    writeJson(dataPath, raw);
+    const unverifiedWithVerifierRes = validateContent(root);
+    expect(unverifiedWithVerifierRes.valid).toBe(false);
+    expect(
+      unverifiedWithVerifierRes.issues.some((i) => i.code === 'UNVERIFIED_WITH_VERIFIER'),
+    ).toBe(true);
+
+    // Invalid: legacy verification enum, invalid authorship, and non-HTTPS verifier URL
+    raw.authorship = 'robot';
+    raw.verification = 'ai-draft';
+    raw.verifiedBy = [{ name: 'unsafe', url: 'http://example.com/user' }];
+    writeJson(dataPath, raw);
+    const schemaErrRes = validateContent(root);
+    expect(schemaErrRes.valid).toBe(false);
+    expect(schemaErrRes.issues.filter((i) => i.code === 'SCHEMA_ERROR').length).toBeGreaterThanOrEqual(3);
   });
 });

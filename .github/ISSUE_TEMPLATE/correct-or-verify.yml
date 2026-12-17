@@ -1,5 +1,5 @@
 name: Verify or Correct a Game / 认领核验或纠错
-description: Verify an ai-draft entry, fix loop inaccuracies, or contribute screenshots / 核验 AI 初稿、修正节点或补充截图
+description: Verify an unverified entry, fix loop inaccuracies, or contribute screenshots / 核验待核验条目、修正节点或补充截图
 title: "[Verify / Fix] "
 labels: ["needs-triage", "verification"]
 body:
@@ -15,7 +15,7 @@ body:
     attributes:
       label: Contribution Type / 反馈类型
       options:
-        - Playtest Verification (upgrade ai-draft to verified)
+        - Playtest Verification (upgrade unverified to verified with verifier credit)
         - Fix Loop Node or Edge
         - Improve Translation (zh / en)
         - Contribute Screenshots

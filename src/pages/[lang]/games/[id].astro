@@ -11,7 +11,12 @@ import {
   withBase,
 } from '../../../i18n';
 import { buildCatalogSearchUrl, listGameIds, loadGameById } from '../../../lib/games';
-import { VERIFICATION_BADGE_STYLES } from '../../../lib/constants';
+import {
+  AUTHORSHIP_BADGE_STYLE,
+  VERIFICATION_BADGE_STYLES,
+  buildRepoGameEditUrl,
+  isGitHubUrl,
+} from '../../../lib/constants';
 import { NODE_STYLE_MAP } from '../../../lib/layout-loop-graph';
 import { SUPPORTED_LOCALES, type SupportedLocale } from '../../../lib/types';
 
@@ -38,7 +43,10 @@ const dict = getDictionary(lang);
 const otherLocale = getOtherLocale(lang);
 const catalogHref = withBase(`${lang}/`);
 const verificationMeta = dict.verification[game.verification];
+const authorshipMeta = dict.authorship[game.authorship];
+const topBadgeMeta = dict.catalogStatus[game.verification][game.authorship];
 const badgeStyle = VERIFICATION_BADGE_STYLES[game.verification];
+const repoEditUrl = buildRepoGameEditUrl(game.id);
 const displayReleasePlatforms =
   game.releasePlatforms.length > 0
     ? game.releasePlatforms
@@ -106,16 +114,51 @@ const loopSections = [
       <span
         class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono-meta text-[10px] font-medium"
         style={`background-color:${badgeStyle.bg};border-color:${badgeStyle.border};color:${badgeStyle.text};`}
-        title={verificationMeta.desc}
+        title={topBadgeMeta.desc}
       >
         <span
           class="inline-block h-1.5 w-1.5 rounded-full"
           style={`background-color:${badgeStyle.dot};`}
         ></span>
-        {verificationMeta.label}
+        {topBadgeMeta.label}
       </span>
-      <span class="font-mono-meta text-[11px]" style="color: var(--text-muted);">
-        {dict.updatedLabel} {game.updatedAt}
+      <span class="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono-meta text-[11px]" style="color: var(--text-muted);">
+        {game.verifiedBy.length > 0 && (
+          <span class="inline-flex flex-wrap items-center gap-x-1.5">
+            {game.verifiedBy.map((verifier, idx) => (
+              <>
+                {idx > 0 && <span>,</span>}
+                <a
+                  href={verifier.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={verifier.note ?? verifier.url}
+                  class="inline-flex items-center gap-1 font-medium transition-colors hover:underline underline-offset-4"
+                  style="color: var(--text-secondary);"
+                >
+                  {isGitHubUrl(verifier.url) ? (
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+                    </svg>
+                  ) : (
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M5 11L11 5M11 5H6.5M11 5V9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                  {verifier.name}
+                </a>
+              </>
+            ))}
+            <span aria-hidden="true">·</span>
+          </span>
+        )}
+        {game.verification === 'unverified' && game.authorship !== 'human' && (
+          <>
+            <span title={verificationMeta.desc}>{verificationMeta.label}</span>
+            <span aria-hidden="true">·</span>
+          </>
+        )}
+        <span>{dict.updatedLabel} {game.updatedAt}</span>
       </span>
     </div>
 
@@ -430,6 +473,107 @@ const loopSections = [
             </a>
           );
         })}
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="mt-6 rounded-xl border p-5"
+    style="border-color: var(--border-subtle); background-color: var(--bg-surface);"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2.5 border-b pb-3" style="border-color: var(--border-subtle);">
+      <h2 class="font-display text-base font-bold" style="color: var(--text-primary);">
+        {dict.sectionProvenance}
+      </h2>
+      <a
+        href={repoEditUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 font-mono-meta text-xs font-medium transition-opacity hover:opacity-80"
+        style="color: var(--accent-primary);"
+      >
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+        </svg>
+        {dict.provenanceOpenSourcePr}
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <div class="mt-3.5 grid gap-4 sm:grid-cols-2">
+      <div class="space-y-1.5">
+        <div class="font-mono-meta text-[10px] font-medium uppercase tracking-wider" style="color: var(--text-muted);">
+          {dict.provenanceAuthorshipLabel}
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            class="inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono-meta text-[11px] font-medium"
+            style={`background-color:${AUTHORSHIP_BADGE_STYLE.bg};border-color:${AUTHORSHIP_BADGE_STYLE.border};color:${AUTHORSHIP_BADGE_STYLE.text};`}
+          >
+            {authorshipMeta.label}
+          </span>
+          <span class="text-xs" style="color: var(--text-secondary);">
+            {authorshipMeta.desc}
+          </span>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="font-mono-meta text-[10px] font-medium uppercase tracking-wider" style="color: var(--text-muted);">
+          {dict.provenanceVerificationLabel}
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono-meta text-[11px] font-medium"
+            style={`background-color:${badgeStyle.bg};border-color:${badgeStyle.border};color:${badgeStyle.text};`}
+          >
+            <span
+              class="inline-block h-1.5 w-1.5 rounded-full"
+              style={`background-color:${badgeStyle.dot};`}
+            ></span>
+            {verificationMeta.label}
+          </span>
+          {game.verifiedBy.length === 0 && (
+            <span class="text-xs" style="color: var(--text-secondary);">
+              {verificationMeta.desc}
+            </span>
+          )}
+        </div>
+
+        {game.verifiedBy.length > 0 && (
+          <ul class="mt-2 space-y-1.5">
+            {game.verifiedBy.map((verifier) => (
+              <li class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs">
+                <a
+                  href={verifier.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 font-medium underline underline-offset-4 transition-opacity hover:opacity-80"
+                  style="color: var(--accent-primary);"
+                >
+                  {isGitHubUrl(verifier.url) ? (
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+                    </svg>
+                  ) : (
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M5 11L11 5M11 5H6.5M11 5V9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                  {verifier.name}
+                </a>
+                {verifier.date && (
+                  <span class="font-mono-meta text-[11px]" style="color: var(--text-muted);">
+                    {verifier.date}
+                  </span>
+                )}
+                {verifier.note && (
+                  <span style="color: var(--text-secondary);">— {verifier.note}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   </section>

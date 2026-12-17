@@ -26,8 +26,18 @@ export const MONETIZATION_MODELS = [
 ] as const;
 export type MonetizationModel = (typeof MONETIZATION_MODELS)[number];
 
-export const VERIFICATION_STATES = ['ai-draft', 'community', 'verified'] as const;
+export const AUTHORSHIP_TYPES = ['ai', 'human-ai', 'human'] as const;
+export type AuthorshipType = (typeof AUTHORSHIP_TYPES)[number];
+
+export const VERIFICATION_STATES = ['unverified', 'verified'] as const;
 export type VerificationState = (typeof VERIFICATION_STATES)[number];
+
+export interface VerifierCredit {
+  name: string;
+  url: string;
+  date?: string;
+  note?: string;
+}
 
 export const SOURCE_TYPES = ['playtest', 'wiki', 'video', 'article', 'repo'] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
@@ -74,7 +84,9 @@ export interface RawGameData {
   monetization: MonetizationModel[];
   tags?: string[];
   coreDrivers?: string[];
+  authorship: AuthorshipType;
   verification: VerificationState;
+  verifiedBy?: VerifierCredit[];
   playUrl?: string | null;
   cover?: string | null;
   loops: {
@@ -158,7 +170,9 @@ export interface GameEntry {
   tagLabels: Record<string, string>;
   allTagLabels: string[];
   coreDrivers: string[];
+  authorship: AuthorshipType;
   verification: VerificationState;
+  verifiedBy: VerifierCredit[];
   playUrl: string | null;
   cover: string | null;
   loops: {

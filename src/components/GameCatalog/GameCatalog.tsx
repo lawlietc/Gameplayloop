@@ -11,7 +11,13 @@ import {
   translateMonetization,
   translatePlatform,
 } from '../../i18n/taxonomy';
-import type { GameEntry, LoopNodeType, SupportedLocale, VerificationState } from '../../lib/types';
+import type {
+  AuthorshipType,
+  GameEntry,
+  LoopNodeType,
+  SupportedLocale,
+  VerificationState,
+} from '../../lib/types';
 
 export interface CatalogUiLabels {
   searchPlaceholder: string;
@@ -30,7 +36,7 @@ export interface CatalogUiLabels {
   noCoverBadge: string;
   updatedLabel: string;
   nodesUnit: string;
-  verification: Record<VerificationState, { label: string; desc: string }>;
+  catalogStatus: Record<VerificationState, Record<AuthorshipType, { label: string; desc: string }>>;
 }
 
 interface GameCatalogProps {
@@ -362,6 +368,11 @@ export default function GameCatalog({
           {filtered.map((game) => {
             const href = `${normalizedBase}${locale}/games/${game.id}/`;
             const badge = VERIFICATION_BADGE_STYLES[game.verification];
+            const statusCopy = labels.catalogStatus[game.verification][game.authorship];
+            const statusTitle =
+              game.verifiedBy.length > 0
+                ? `${statusCopy.desc} (${game.verifiedBy.map((v) => v.name).join(', ')})`
+                : statusCopy.desc;
             const coreTypes = game.loops.core.nodes.map((n) => n.type);
             const signatureTypes = game.loops.signature
               ? game.loops.signature.nodes.map((n) => n.type)
@@ -433,12 +444,13 @@ export default function GameCatalog({
                           borderColor: badge.border,
                           color: badge.text,
                         }}
+                        title={statusTitle}
                       >
                         <span
                           className="inline-block h-1.5 w-1.5 rounded-full"
                           style={{ backgroundColor: badge.dot }}
                         />
-                        {labels.verification[game.verification].label}
+                        {statusCopy.label}
                       </span>
                       <span
                         className="rounded-full border px-2 py-0.5 font-mono text-[10px]"

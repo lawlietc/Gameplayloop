@@ -326,6 +326,24 @@ export function validateContent(gamesRootDir: string): ValidationResult {
 
     checkImageAsset(gameId, gameDir, rawGame.cover, MAX_COVER_BYTES, 'cover', issues);
 
+    const verifiers = Array.isArray(rawGame.verifiedBy) ? rawGame.verifiedBy : [];
+    if (rawGame.verification === 'verified' && verifiers.length === 0) {
+      issues.push({
+        gameId,
+        file: 'data.json',
+        code: 'VERIFIED_MISSING_VERIFIER',
+        message:
+          'verification is "verified" but verifiedBy must include at least one human verifier',
+      });
+    } else if (rawGame.verification === 'unverified' && verifiers.length > 0) {
+      issues.push({
+        gameId,
+        file: 'data.json',
+        code: 'UNVERIFIED_WITH_VERIFIER',
+        message: 'verification is "unverified" so verifiedBy must be omitted or empty',
+      });
+    }
+
     if (rawGame.loops?.core) {
       validateLoopTopology(gameId, gameDir, 'core', rawGame.loops.core, issues);
     }

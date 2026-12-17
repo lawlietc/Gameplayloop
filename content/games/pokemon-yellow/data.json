@@ -9,7 +9,15 @@
   "monetization": ["Buy-to-Play"],
   "tags": ["creature-collector", "type-matchup", "gym-progression", "pikachu-friendship", "link-cable-trade"],
   "coreDrivers": ["collection", "progression", "strategy", "companionship", "social-exchange"],
-  "verification": "ai-draft",
+  "authorship": "ai",
+  "verification": "verified",
+  "verifiedBy": [
+    {
+      "name": "lawlietc",
+      "url": "https://github.com/lawlietc",
+      "date": "2026-12-17"
+    }
+  ],
   "playUrl": null,
   "cover": null,
   "loops": {

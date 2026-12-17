@@ -1,4 +1,5 @@
 import type {
+  AuthorshipType,
   LoopEdgeType,
   LoopNodeType,
   SourceType,
@@ -54,6 +55,13 @@ export interface UiDictionary {
   nodeTypes: Record<LoopNodeType, string>;
   edgeTypes: Record<LoopEdgeType, string>;
   verification: Record<VerificationState, { label: string; desc: string }>;
+  authorship: Record<AuthorshipType, { label: string; desc: string }>;
+  catalogStatus: Record<VerificationState, Record<AuthorshipType, { label: string; desc: string }>>;
+  verifiedByLabel: string;
+  sectionProvenance: string;
+  provenanceAuthorshipLabel: string;
+  provenanceVerificationLabel: string;
+  provenanceOpenSourcePr: string;
   sourceTypes: Record<SourceType, string>;
   noCoverBadge: string;
   footerNote: string;

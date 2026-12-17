@@ -65,19 +65,64 @@ export const zh: UiDictionary = {
     risk: '风险 / 概率分支',
   },
   verification: {
-    'ai-draft': {
-      label: 'AI 初稿 · 待核验',
-      desc: '基于公开资料整理，欢迎实机核验与修订',
-    },
-    community: {
-      label: '社区共建',
-      desc: '经社区贡献者补充并通过初审',
+    unverified: {
+      label: '待核验',
+      desc: '待人工实机核验确认',
     },
     verified: {
       label: '已核验',
-      desc: '经核心维护者实机核验定稿',
+      desc: '经人工对照实机玩法核验',
     },
   },
+  authorship: {
+    ai: {
+      label: 'AI 整理',
+      desc: '由 AI 基于公开资料梳理并结构化',
+    },
+    'human-ai': {
+      label: '人机协作',
+      desc: '由人工与 AI 共同撰写并打磨',
+    },
+    human: {
+      label: '人工撰写',
+      desc: '完全由人工撰写，未经 AI 起草',
+    },
+  },
+  catalogStatus: {
+    unverified: {
+      ai: {
+        label: 'AI 初稿',
+        desc: '由 AI 基于公开资料起草，待人工实机核验',
+      },
+      'human-ai': {
+        label: 'AI 初稿',
+        desc: '由人工与 AI 协作撰写，待人工实机核验',
+      },
+      human: {
+        label: '待核验',
+        desc: '人工撰写初稿，待人工实机核验',
+      },
+    },
+    verified: {
+      ai: {
+        label: '已核验',
+        desc: '由 AI 整理起草，并经人工对照实机玩法核验',
+      },
+      'human-ai': {
+        label: '已核验',
+        desc: '由人工与 AI 协作撰写，并经人工对照实机玩法核验',
+      },
+      human: {
+        label: '已核验',
+        desc: '由人工撰写并对照实机玩法核验',
+      },
+    },
+  },
+  verifiedByLabel: '核验',
+  sectionProvenance: '来源与核验记录',
+  provenanceAuthorshipLabel: '创作来源',
+  provenanceVerificationLabel: '核验状态',
+  provenanceOpenSourcePr: '通过 GitHub PR 提交核验修订',
   sourceTypes: {
     playtest: '实机试玩',
     wiki: 'Wiki 资料',

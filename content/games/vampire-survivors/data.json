@@ -19,7 +19,8 @@
   "monetization": ["Buy-to-Play", "DLC", "F2P", "IAA"],
   "tags": ["auto-shooter", "horde-survival", "weapon-evolution", "build-crafting", "arcana"],
   "coreDrivers": ["power-fantasy", "synergy", "progression", "variable-reward"],
-  "verification": "ai-draft",
+  "authorship": "ai",
+  "verification": "unverified",
   "playUrl": "https://poncle.itch.io/vampire-survivors",
   "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1794680/96947acc36ca29e24084ffb5858062d478c2ce6b/library_capsule.jpg",
   "loops": {

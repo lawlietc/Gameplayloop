@@ -63,19 +63,64 @@ export const en: UiDictionary = {
     risk: 'Risk / Chance Branch',
   },
   verification: {
-    'ai-draft': {
-      label: 'AI Draft · Unverified',
-      desc: 'Compiled from public sources; awaiting playtest verification',
-    },
-    community: {
-      label: 'Community',
-      desc: 'Contributed or refined by community members',
+    unverified: {
+      label: 'Unverified',
+      desc: 'Awaiting human playtest verification',
     },
     verified: {
       label: 'Verified',
-      desc: 'Playtest-verified by maintainers',
+      desc: 'Verified against gameplay by a human reviewer',
     },
   },
+  authorship: {
+    ai: {
+      label: 'AI-assisted',
+      desc: 'Compiled and structured by AI from public sources',
+    },
+    'human-ai': {
+      label: 'Human + AI',
+      desc: 'Co-authored and refined by human and AI',
+    },
+    human: {
+      label: 'Human Authored',
+      desc: 'Authored manually without AI drafting',
+    },
+  },
+  catalogStatus: {
+    unverified: {
+      ai: {
+        label: 'AI Draft',
+        desc: 'Drafted by AI from public sources; awaiting human verification',
+      },
+      'human-ai': {
+        label: 'AI Draft',
+        desc: 'Co-authored with AI; awaiting human playtest verification',
+      },
+      human: {
+        label: 'Draft',
+        desc: 'Human-authored draft awaiting verification',
+      },
+    },
+    verified: {
+      ai: {
+        label: 'Verified',
+        desc: 'Drafted by AI and verified against gameplay by a human reviewer',
+      },
+      'human-ai': {
+        label: 'Verified',
+        desc: 'Co-authored with AI and verified against gameplay by a human reviewer',
+      },
+      human: {
+        label: 'Verified',
+        desc: 'Human-authored and verified against gameplay',
+      },
+    },
+  },
+  verifiedByLabel: 'Verified by',
+  sectionProvenance: 'Authorship & Verification',
+  provenanceAuthorshipLabel: 'Authorship',
+  provenanceVerificationLabel: 'Verification',
+  provenanceOpenSourcePr: 'Submit a verification PR on GitHub',
   sourceTypes: {
     playtest: 'Playtest',
     wiki: 'Wiki',

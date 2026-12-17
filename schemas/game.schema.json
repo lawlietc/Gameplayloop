@@ -10,6 +10,7 @@
     "genres",
     "platforms",
     "monetization",
+    "authorship",
     "verification",
     "loops",
     "sources",
@@ -95,9 +96,42 @@
         "minLength": 1
       }
     },
+    "authorship": {
+      "type": "string",
+      "enum": ["ai", "human-ai", "human"]
+    },
     "verification": {
       "type": "string",
-      "enum": ["ai-draft", "community", "verified"]
+      "enum": ["unverified", "verified"]
+    },
+    "verifiedBy": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "url"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        }
+      }
     },
     "playUrl": {
       "type": ["string", "null"],

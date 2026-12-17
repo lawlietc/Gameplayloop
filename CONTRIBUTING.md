@@ -6,7 +6,7 @@ GameplayLoops welcomes contributions from game designers, product managers, and 
 
 You do **not** need to know Git or JSON:
 - **Submit a new game**: Open an Issue using the **Submit a Game Loop** template.
-- **Verify an `ai-draft` or fix an error**: Open an Issue using the **Verify or Correct a Game** template.
+- **Verify an `unverified` entry or fix an error**: Open an Issue using the **Verify or Correct a Game** template, or submit a PR updating `verification: "verified"` and `verifiedBy` (your name & GitHub URL) in `content/games/<game-id>/data.json`.
 
 ## 2. Pull Request Contribution
 

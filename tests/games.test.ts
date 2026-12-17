@@ -14,6 +14,7 @@ import {
   translateMonetization,
   translateTag,
 } from '../src/i18n/taxonomy';
+import { isGitHubUrl } from '../src/lib/constants';
 
 const tempDirs: string[] = [];
 
@@ -71,7 +72,8 @@ describe('bilingual content loader & filter seam', () => {
       platforms: ['Web'],
       monetization: ['Free'],
       tags: ['zen'],
-      verification: 'ai-draft',
+      authorship: 'ai',
+      verification: 'unverified',
       playUrl: null,
       cover: null,
       loops: {
@@ -214,7 +216,16 @@ describe('bilingual content loader & filter seam', () => {
       platforms: ['PC'],
       monetization: ['Buy-to-Play'],
       tags: ['parry'],
+      authorship: 'human-ai',
       verification: 'verified',
+      verifiedBy: [
+        {
+          name: 'lawlietc',
+          url: 'https://github.com/lawlietc',
+          date: '2026-12-17',
+          note: 'Playtested parry timing and posture breaks.',
+        },
+      ],
       playUrl: null,
       cover: null,
       loops: {
@@ -288,6 +299,42 @@ describe('bilingual content loader & filter seam', () => {
     expect(loaded?.loops.signature?.zoomFromLabel).toBe('Duel Enemies');
     expect(loaded?.loops.signature?.focusSummary).toContain('posture damage');
     expect(loaded?.loops.signature?.nodes).toHaveLength(3);
+    expect(loaded?.authorship).toBe('human-ai');
+    expect(loaded?.verification).toBe('verified');
+    expect(loaded?.verifiedBy).toEqual([
+      {
+        name: 'lawlietc',
+        url: 'https://github.com/lawlietc',
+        date: '2026-12-17',
+        note: 'Playtested parry timing and posture breaks.',
+      },
+    ]);
+  });
+
+  it('normalizes omitted verifiedBy to [] and detects GitHub profile URLs accurately', () => {
+    const repoGamesDir = path.resolve(process.cwd(), 'content', 'games');
+    const pkEn = loadGameById('pokemon-yellow', 'en', repoGamesDir)!;
+    const vsEn = loadGameById('vampire-survivors', 'en', repoGamesDir)!;
+
+    expect(pkEn.authorship).toBe('ai');
+    expect(pkEn.verification).toBe('verified');
+    expect(pkEn.verifiedBy).toEqual([
+      {
+        name: 'lawlietc',
+        url: 'https://github.com/lawlietc',
+        date: '2026-12-17',
+      },
+    ]);
+
+    expect(vsEn.authorship).toBe('ai');
+    expect(vsEn.verification).toBe('unverified');
+    expect(vsEn.verifiedBy).toEqual([]);
+
+    expect(isGitHubUrl('https://github.com/lawlietc')).toBe(true);
+    expect(isGitHubUrl('https://www.github.com/lawlietc')).toBe(true);
+    expect(isGitHubUrl('https://example.com/lawlietc')).toBe(false);
+    expect(isGitHubUrl('https://fakegithub.com/lawlietc')).toBe(false);
+    expect(isGitHubUrl('not-a-url')).toBe(false);
   });
 
   it('loads and searches releasePlatforms and parses catalog ?q= URL search queries', () => {

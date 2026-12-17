@@ -30,13 +30,13 @@
   --hub-bg: rgba(12, 16, 24, 0.92);
   --card-shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.36);
 
-  /* Verification badges */
+  /* Verification & authorship badges */
   --badge-draft-bg: rgba(245, 185, 66, 0.12);
   --badge-draft-border: rgba(245, 185, 66, 0.34);
   --badge-draft-text: #f7c966;
-  --badge-community-bg: rgba(56, 189, 248, 0.12);
-  --badge-community-border: rgba(56, 189, 248, 0.34);
-  --badge-community-text: #7dd3fc;
+  --badge-authorship-bg: rgba(148, 163, 184, 0.1);
+  --badge-authorship-border: rgba(148, 163, 184, 0.28);
+  --badge-authorship-text: #cbd5e1;
   --badge-verified-bg: rgba(52, 211, 153, 0.12);
   --badge-verified-border: rgba(52, 211, 153, 0.34);
   --badge-verified-text: #6ee7b7;
@@ -139,9 +139,9 @@
   --badge-draft-bg: #fef7e0;
   --badge-draft-border: #ead08c;
   --badge-draft-text: #855500;
-  --badge-community-bg: #e6f4fe;
-  --badge-community-border: #b6d8f2;
-  --badge-community-text: #0c5d8e;
+  --badge-authorship-bg: #f1f5f9;
+  --badge-authorship-border: #cbd5e1;
+  --badge-authorship-text: #334155;
   --badge-verified-bg: #e9f7f0;
   --badge-verified-border: #b2dfc8;
   --badge-verified-text: #16653d;
