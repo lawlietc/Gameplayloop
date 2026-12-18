@@ -1,0 +1,94 @@
+{
+  "id": "monster-hunter-world",
+  "defaultLocale": "zh",
+  "releaseYear": 2018,
+  "curationTrack": "modern",
+  "genres": ["Action", "ARPG"],
+  "platforms": ["PC", "Console"],
+  "releasePlatforms": ["PS4", "Xbox One", "PC"],
+  "monetization": ["Buy-to-Play", "DLC"],
+  "tags": [
+    "boss-hunting",
+    "part-breaking",
+    "weapon-mastery",
+    "living-ecosystem",
+    "co-op",
+    "build-crafting"
+  ],
+  "coreDrivers": ["mastery", "progression", "collection", "co-op", "variable-reward"],
+  "authorship": "human-ai",
+  "verification": "unverified",
+  "playUrl": "https://store.steampowered.com/app/582010/Monster_Hunter_World/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/582010/library_600x900_2x.jpg",
+  "loops": {
+    "core": {
+      "nodes": [
+        { "id": "target_loadout", "type": "decision" },
+        { "id": "hunt", "type": "action" },
+        { "id": "harvest", "type": "reward" },
+        { "id": "forge", "type": "progression" }
+      ],
+      "edges": [
+        { "id": "loadout-hunt", "source": "target_loadout", "target": "hunt", "type": "flow" },
+        { "id": "hunt-harvest", "source": "hunt", "target": "harvest", "type": "flow" },
+        { "id": "hunt-loadout", "source": "hunt", "target": "target_loadout", "type": "risk" },
+        { "id": "harvest-forge", "source": "harvest", "target": "forge", "type": "feedback" },
+        { "id": "forge-loadout", "source": "forge", "target": "target_loadout", "type": "feedback" }
+      ]
+    },
+    "signature": {
+      "zoomFrom": "hunt",
+      "nodes": [
+        { "id": "read_counter", "type": "decision" },
+        { "id": "weapon_rhythm", "type": "action" },
+        { "id": "stagger_route", "type": "challenge" },
+        { "id": "burst_cashout", "type": "reward" },
+        { "id": "upkeep_adapt", "type": "challenge" }
+      ],
+      "edges": [
+        { "id": "read-weapon", "source": "read_counter", "target": "weapon_rhythm", "type": "flow" },
+        { "id": "weapon-stagger", "source": "weapon_rhythm", "target": "stagger_route", "type": "flow" },
+        { "id": "weapon-upkeep", "source": "weapon_rhythm", "target": "upkeep_adapt", "type": "risk" },
+        { "id": "stagger-burst", "source": "stagger_route", "target": "burst_cashout", "type": "feedback" },
+        { "id": "burst-upkeep", "source": "burst_cashout", "target": "upkeep_adapt", "type": "flow" },
+        { "id": "upkeep-read", "source": "upkeep_adapt", "target": "read_counter", "type": "flow" }
+      ]
+    },
+    "meta": {
+      "nodes": [
+        { "id": "rank_gate", "type": "challenge" },
+        { "id": "investigations", "type": "trigger" },
+        { "id": "sos_coop", "type": "social" },
+        { "id": "endgame_build", "type": "progression" },
+        { "id": "pinnacle", "type": "challenge" }
+      ],
+      "edges": [
+        { "id": "rank-inv", "source": "rank_gate", "target": "investigations", "type": "flow" },
+        { "id": "inv-build", "source": "investigations", "target": "endgame_build", "type": "flow" },
+        { "id": "inv-sos", "source": "investigations", "target": "sos_coop", "type": "flow" },
+        { "id": "sos-build", "source": "sos_coop", "target": "endgame_build", "type": "feedback" },
+        { "id": "build-rank", "source": "endgame_build", "target": "rank_gate", "type": "feedback" },
+        { "id": "build-pinnacle", "source": "endgame_build", "target": "pinnacle", "type": "feedback" },
+        { "id": "pinnacle-inv", "source": "pinnacle", "target": "investigations", "type": "flow" }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "title": "CAPCOM Official Web Manual: Monster Hunter: World",
+      "url": "https://game.capcom.com/manual/MHW/en/",
+      "type": "article"
+    },
+    {
+      "title": "Monster Hunter: World Database (Kiranico)",
+      "url": "https://mhworld.kiranico.com/en",
+      "type": "wiki"
+    },
+    {
+      "title": "Monster Hunter: World on Steam",
+      "url": "https://store.steampowered.com/app/582010/Monster_Hunter_World/",
+      "type": "article"
+    }
+  ],
+  "updatedAt": "2026-12-18"
+}

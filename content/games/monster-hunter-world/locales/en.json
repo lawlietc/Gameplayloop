@@ -1,0 +1,102 @@
+{
+  "title": "Monster Hunter: World",
+  "summary": "Capcom's fifth-generation action-RPG milestone (2018 base game) built around purposeful boss-hunting loops: choosing target monsters and raw/elemental/status builds, tracking prey across seamless locales into real-time footsies and part-stagger routing, and converting materials plus endgame Decorations into stronger defense and armor skills.",
+  "loops": {
+    "core": {
+      "title": "Core Loop",
+      "nodes": {
+        "target_loadout": {
+          "label": "Pick Target Quest & Counter Build",
+          "detail": "Choose which monster or Investigation to farm, inspect its hitzones and moveset, and configure one of 14 weapons across Raw/Blast, Elemental weakness, or Status (Sleep wake-up / Paralysis) builds—pairing armor skills for offense or monster-specific survival, optional Canteen/Botanical prep, and World's first mid-hunt Camp Tent loadout swap."
+        },
+        "hunt": {
+          "label": "Track Prey & Duel in Seamless Hunt",
+          "detail": "Follow Scoutfly tracks across seamless zones to locate the target fast, then engage in committed real-time footsies, weapon counter play, part breaks, and Slinger/environmental leverage under a 3-faint limit."
+        },
+        "harvest": {
+          "label": "Slay/Capture Loot & Endgame Drops",
+          "detail": "Slay for carves or trap-capture non-Elder targets for faster finishes and shifted reward tables—earning monster materials throughout progression, and transitioning in Tempered endgame to bonus-box Feystones (Decorations) and Streamstones."
+        },
+        "forge": {
+          "label": "Forge Gear, Build Skills & Slot Jewels",
+          "detail": "Spend parts and Zenny at the Smithy to upgrade weapons, craft Charms, and forge armor combining Defense with point-per-level Armor Skills (boosting offense or countering specific monsters, with every point active immediately)—then slot RNG Decorations and endgame Augmentations to raise your build ceiling."
+        }
+      },
+      "edges": {
+        "loadout-hunt": "Post quest & track prey",
+        "hunt-harvest": "Slay or trap-capture",
+        "hunt-loadout": "Hit wall / 3 faints → re-gear",
+        "harvest-forge": "Parts, Decorations & Streamstones",
+        "forge-loadout": "Stronger defense & armor skills"
+      }
+    },
+    "signature": {
+      "title": "Footsies, Weapon Rhythm & Stagger-Routing Combat",
+      "focusSummary": "Beneath real-time action lies a turn-based footsies and routing duel: players escalate from basic evasion to high-reward weapon counters, run distinct gauge or timing weapon loops, and intentionally route part staggers around enrage windows—turning monster knowledge into both faster clear times and targeted crafting drops.",
+      "nodes": {
+        "read_counter": {
+          "label": "Read Tells & Tiered Counter Calls",
+          "detail": "Read attack telegraphs, enrage cues, and zero-damage roars with no enemy HP bar—escalating from basic evade/guard survival into high-reward weapon counters (Long Sword Foresight Slash, Charge Blade Guard Point, Great Sword Tackle) that flip the monster's turn into prime positioning."
+        },
+        "weapon_rhythm": {
+          "label": "Run Weapon Resource or Timing Loop",
+          "detail": "Execute one of 14 distinct committed movesets: gauge-driven weapons cycle resources into peak states (Long Sword Red Spirit → Helm Breaker, Insect Glaive 3 Extracts, Charge Blade Phials), while timing/ranged weapons pre-position charged hits or sequence ammo and coatings."
+        },
+        "stagger_route": {
+          "label": "Route Part Staggers, Enrage & Status",
+          "detail": "Rather than tunnel-visioning one weak spot, allocate damage across legs (trips), heads (KOs/breaks), tails, or status buildup (e.g., Sleep for 2× wake-up strikes), timing trips right after enrage to maximize enrage damage/Agitator multipliers and shorten dangerous phases."
+        },
+        "burst_cashout": {
+          "label": "Cash Out Knockdowns & Tool Windows",
+          "detail": "Unload high-commitment finishers during engineered trips, Slinger/boulder drops, Turf Wars, or Mantle windows—breaking parts to blunt monster movesets and secure extra material rewards."
+        },
+        "upkeep_adapt": {
+          "label": "Manage Sharpness, Healing & Reset",
+          "detail": "Recover from misread over-commitments under the 3-faint cap: drink potions on the move, restore sharpness via infinite Whetstone, swap/restock at Camp Tents, or pursue seamless relocations to reclaim tempo."
+        }
+      },
+      "edges": {
+        "read-weapon": "Evade or counter into offense",
+        "weapon-stagger": "Route part & status damage",
+        "weapon-upkeep": "Misread / over-commit hit",
+        "stagger-burst": "Enrage-timed trip / break",
+        "burst-upkeep": "Spend gauge, sharpness & Mantle",
+        "upkeep-read": "Reset & reclaim tempo"
+      }
+    },
+    "meta": {
+      "title": "Rank Gates, Tempered Investigations & Endgame Loop",
+      "nodes": {
+        "rank_gate": {
+          "label": "Break Story & Hunter Rank Gates",
+          "detail": "Clear Assigned quests from Low Rank into High Rank Elder Dragons (Nergigante, Teostra, Kushala Daora, Vaal Hazak, Xeno'jiiva), then break HR 29 and HR 49 Tempered cap walls."
+        },
+        "investigations": {
+          "label": "Generate & Farm Tempered Investigations",
+          "detail": "Collect tracks and break parts to spawn limited-use Investigations—scaling up to Threat Level 1–3 Tempered hunts with tighter timers/faint limits and purple bonus reward boxes."
+        },
+        "sos_coop": {
+          "label": "SOS Flare Drop-In 4-Player Co-op",
+          "detail": "Fire or answer SOS Flares mid-hunt for instant 4-player co-op with dynamic solo/multiplayer HP scaling, turning difficult cap walls and rare Investigations into shared group farms."
+        },
+        "endgame_build": {
+          "label": "Appraise RNG Decorations & Augment Gear",
+          "detail": "Appraise purple-box Feystones into randomized skill Decorations for armor and weapon sockets, and spend rare Warrior's/Hero's Streamstones to Augment weapons (Health Regen, Affinity, Attack) and lift armor defense caps."
+        },
+        "pinnacle": {
+          "label": "Conquer Arch-Tempered Elder Dragons",
+          "detail": "Test fully slotted Decoration builds and Augmented gear against high-damage Arch-Tempered Elder Dragon Event Quests to craft Gamma (γ) armor sets and refine mastery clear times."
+        }
+      },
+      "edges": {
+        "rank-inv": "Unlock HR & Tempered tiers",
+        "inv-build": "Earn Gems, Decos & Streamstones",
+        "inv-sos": "Share / join SOS hunts",
+        "sos-build": "Clear walls & farm faster",
+        "build-rank": "Beat HR 29 / HR 49 walls",
+        "build-pinnacle": "Challenge Arch-Tempered Elders",
+        "pinnacle-inv": "γ armor sparks new builds"
+      }
+    }
+  }
+}
