@@ -183,7 +183,7 @@
           },
           "type": {
             "type": "string",
-            "enum": ["playtest", "wiki", "video", "article", "repo"]
+            "enum": ["official", "playtest", "wiki", "video", "article", "community", "repo"]
           }
         }
       }

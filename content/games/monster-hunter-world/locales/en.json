@@ -1,13 +1,13 @@
 {
   "title": "Monster Hunter: World",
-  "summary": "Capcom's fifth-generation action-RPG milestone (2018 base game) built around purposeful boss-hunting loops: choosing target monsters and raw/elemental/status builds, tracking prey across seamless locales into real-time footsies and part-stagger routing, and converting materials plus endgame Decorations into stronger defense and armor skills.",
+  "summary": "Capcom's fifth-generation action-RPG milestone (2018 base game) built around purposeful boss-hunting loops: choosing target monsters and raw/blast, elemental, or status builds, tracking prey across seamless locales into real-time footsies and part-stagger routing, and converting materials plus endgame Decorations into stronger defense and armor skills.",
   "loops": {
     "core": {
       "title": "Core Loop",
       "nodes": {
         "target_loadout": {
           "label": "Pick Target Quest & Counter Build",
-          "detail": "Choose which monster or Investigation to farm, inspect its hitzones and moveset, and configure one of 14 weapons across Raw/Blast, Elemental weakness, or Status (Sleep wake-up / Paralysis) builds—pairing armor skills for offense or monster-specific survival, optional Canteen/Botanical prep, and World's first mid-hunt Camp Tent loadout swap."
+          "detail": "Choose which monster or Investigation to farm, inspect its hitzones and moveset, and configure one of 14 weapons across all-rounder Raw or Blast, Elemental weakness, or Status (Sleep wake-up / Paralysis) builds—pairing armor skills for offense or monster-specific survival, optional Canteen/Botanical prep, and World's first mid-hunt Camp Tent loadout swap."
         },
         "hunt": {
           "label": "Track Prey & Duel in Seamless Hunt",
@@ -15,7 +15,7 @@
         },
         "harvest": {
           "label": "Slay/Capture Loot & Endgame Drops",
-          "detail": "Slay for carves or trap-capture non-Elder targets for faster finishes and shifted reward tables—earning monster materials throughout progression, and transitioning in Tempered endgame to bonus-box Feystones (Decorations) and Streamstones."
+          "detail": "Slay for carves or trap-capture non-Elder targets for faster finishes and shifted reward tables—earning monster materials throughout progression, and transitioning in Tempered endgame to bonus-box Feystones (Decorations) and rare Streamstones."
         },
         "forge": {
           "label": "Forge Gear, Build Skills & Slot Jewels",
@@ -40,7 +40,7 @@
         },
         "weapon_rhythm": {
           "label": "Run Weapon Resource or Timing Loop",
-          "detail": "Execute one of 14 distinct committed movesets: gauge-driven weapons cycle resources into peak states (Long Sword Red Spirit → Helm Breaker, Insect Glaive 3 Extracts, Charge Blade Phials), while timing/ranged weapons pre-position charged hits or sequence ammo and coatings."
+          "detail": "Execute one of 14 distinct committed movesets: gauge-driven weapons build to peak states before cashing out (Long Sword building to Red Spirit before Spirit Helm Breaker, Insect Glaive 3 Extracts, Charge Blade Phials), while timing/ranged weapons pre-position charged hits or sequence ammo and coatings."
         },
         "stagger_route": {
           "label": "Route Part Staggers, Enrage & Status",
@@ -69,11 +69,11 @@
       "nodes": {
         "rank_gate": {
           "label": "Break Story & Hunter Rank Gates",
-          "detail": "Clear Assigned quests from Low Rank into High Rank Elder Dragons (Nergigante, Teostra, Kushala Daora, Vaal Hazak, Xeno'jiiva), then break HR 29 and HR 49 Tempered cap walls."
+          "detail": "Clear Assigned quests from Low Rank into High Rank story Elder Dragons (Nergigante, Teostra, Kushala Daora, Vaal Hazak, Xeno'jiiva, etc.), then break HR 29 and HR 49 Tempered cap walls."
         },
         "investigations": {
           "label": "Generate & Farm Tempered Investigations",
-          "detail": "Collect tracks and break parts to spawn limited-use Investigations—scaling up to Threat Level 1–3 Tempered hunts with tighter timers/faint limits and purple bonus reward boxes."
+          "detail": "Collect tracks and break parts to spawn limited-use Investigations—scaling up to Threat Level 1–3 Tempered hunts with randomized timer and faint-limit modifiers plus purple bonus reward boxes."
         },
         "sos_coop": {
           "label": "SOS Flare Drop-In 4-Player Co-op",
@@ -95,7 +95,7 @@
         "sos-build": "Clear walls & farm faster",
         "build-rank": "Beat HR 29 / HR 49 walls",
         "build-pinnacle": "Challenge Arch-Tempered Elders",
-        "pinnacle-inv": "γ armor sparks new builds"
+        "pinnacle-inv": "γ sets drive new farm builds"
       }
     }
   }

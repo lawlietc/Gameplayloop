@@ -39,7 +39,15 @@ export interface VerifierCredit {
   note?: string;
 }
 
-export const SOURCE_TYPES = ['playtest', 'wiki', 'video', 'article', 'repo'] as const;
+export const SOURCE_TYPES = [
+  'official',
+  'playtest',
+  'wiki',
+  'video',
+  'article',
+  'community',
+  'repo',
+] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
 export const CURATION_TRACKS = ['classic', 'modern', 'latest'] as const;

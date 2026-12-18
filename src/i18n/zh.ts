@@ -124,10 +124,12 @@ export const zh: UiDictionary = {
   provenanceVerificationLabel: '核验状态',
   provenanceOpenSourcePr: '通过 GitHub PR 提交核验修订',
   sourceTypes: {
+    official: '官方资料',
     playtest: '实机试玩',
     wiki: 'Wiki 资料',
     video: '视频分析',
     article: '深度文章',
+    community: '社区评价',
     repo: '开源代码',
   },
   noCoverBadge: 'LOOP STUDY',

@@ -122,10 +122,12 @@ export const en: UiDictionary = {
   provenanceVerificationLabel: 'Verification',
   provenanceOpenSourcePr: 'Submit a verification PR on GitHub',
   sourceTypes: {
+    official: 'Official',
     playtest: 'Playtest',
     wiki: 'Wiki',
     video: 'Video',
     article: 'Article',
+    community: 'Community',
     repo: 'Source Repo',
   },
   noCoverBadge: 'LOOP STUDY',

@@ -17,7 +17,14 @@
   ],
   "coreDrivers": ["mastery", "progression", "collection", "co-op", "variable-reward"],
   "authorship": "human-ai",
-  "verification": "unverified",
+  "verification": "verified",
+  "verifiedBy": [
+    {
+      "name": "lawlietc",
+      "url": "https://github.com/lawlietc",
+      "date": "2026-12-19"
+    }
+  ],
   "playUrl": "https://store.steampowered.com/app/582010/Monster_Hunter_World/",
   "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/582010/library_600x900_2x.jpg",
   "loops": {
@@ -75,9 +82,9 @@
   },
   "sources": [
     {
-      "title": "CAPCOM Official Web Manual: Monster Hunter: World",
-      "url": "https://game.capcom.com/manual/MHW/en/",
-      "type": "article"
+      "title": "CAPCOM Official Web Manual: Monster Hunter: World / Iceborne",
+      "url": "https://game.capcom.com/manual/MHW/",
+      "type": "official"
     },
     {
       "title": "Monster Hunter: World Database (Kiranico)",
@@ -87,8 +94,13 @@
     {
       "title": "Monster Hunter: World on Steam",
       "url": "https://store.steampowered.com/app/582010/Monster_Hunter_World/",
-      "type": "article"
+      "type": "official"
+    },
+    {
+      "title": "Player Playtest & Loop Notes (lawlietc)",
+      "url": "https://github.com/lawlietc/Gameplayloop/blob/main/content/games/monster-hunter-world/contributions/2026-12-18-lawlietc-playtest.md",
+      "type": "playtest"
     }
   ],
-  "updatedAt": "2026-12-18"
+  "updatedAt": "2026-12-19"
 }
