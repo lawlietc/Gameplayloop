@@ -928,7 +928,7 @@ export default function GameCatalog({
                   <div
                     className="relative isolate overflow-hidden border-b"
                     style={{
-                      backgroundColor: 'var(--bg-subtle)',
+                      backgroundColor: showCover ? 'var(--poster-stage-bg)' : 'var(--bg-subtle)',
                       borderColor: 'var(--border-subtle)',
                     }}
                   >

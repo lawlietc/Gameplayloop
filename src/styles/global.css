@@ -32,6 +32,7 @@
   --card-shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.44);
   --popover-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
   --floating-bg: rgba(18, 22, 31, 0.84);
+  --poster-stage-bg: #0e121a;
 
   /* Home Hero background image transform & opacity controls */
   --hero-bg-width: 840px;
@@ -166,22 +167,6 @@
   --popover-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
   --floating-bg: rgba(255, 255, 255, 0.88);
   --hero-bg-opacity: 0.65;
-
-  --tier-core-bg: rgba(240, 249, 255, 0.88);
-  --tier-core-border: rgba(2, 132, 199, 0.45);
-  --tier-core-text: #0369a1;
-
-  --tier-meta-bg: rgba(245, 243, 255, 0.88);
-  --tier-meta-border: rgba(124, 58, 237, 0.42);
-  --tier-meta-text: #6d28d9;
-
-  --tier-sig-bg: rgba(255, 247, 237, 0.88);
-  --tier-sig-border: rgba(234, 88, 12, 0.45);
-  --tier-sig-text: #c2410c;
-
-  --tier-full-bg: rgba(255, 251, 235, 0.9);
-  --tier-full-border: rgba(217, 119, 6, 0.48);
-  --tier-full-text: #92400e;
 
   --badge-draft-bg: #fef7e0;
   --badge-draft-border: #ead08c;
