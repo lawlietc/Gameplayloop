@@ -9,9 +9,17 @@ interface Props {
   description?: string;
   alternatePath: string;
   compactTop?: boolean;
+  seamlessHeader?: boolean;
 }
 
-const { locale, title, description, alternatePath, compactTop = false } = Astro.props;
+const {
+  locale,
+  title,
+  description,
+  alternatePath,
+  compactTop = false,
+  seamlessHeader = false,
+} = Astro.props;
 const dict = getDictionary(locale);
 const otherLocale = getOtherLocale(locale);
 const homeHref = withBase(`${locale}/`);
@@ -46,8 +54,13 @@ const altHref = withBase(alternatePath);
   <body class="flex min-h-screen flex-col">
     <header
       id="site-header"
-      class="sticky top-0 z-30 border-b backdrop-blur-md"
-      style="background-color: var(--bg-header); border-color: var(--border-subtle);"
+      data-seamless={seamlessHeader ? 'true' : undefined}
+      class={`sticky top-0 z-30 border-b ${seamlessHeader ? '' : 'backdrop-blur-md'}`}
+      style={
+        seamlessHeader
+          ? undefined
+          : 'background-color: var(--bg-header); border-color: var(--border-subtle);'
+      }
     >
       <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 sm:px-6">
         <a
@@ -141,7 +154,9 @@ const altHref = withBase(alternatePath);
     </header>
 
     <main
-      class={`mx-auto w-full max-w-6xl flex-1 px-5 sm:px-6 ${compactTop ? 'py-5 sm:py-6' : 'py-10 sm:py-14'}`}
+      class={`mx-auto w-full max-w-6xl flex-1 px-5 sm:px-6 ${
+        seamlessHeader ? 'pt-0 pb-6' : compactTop ? 'py-5 sm:py-6' : 'py-10 sm:py-14'
+      }`}
     >
       <slot />
     </main>
@@ -155,7 +170,7 @@ const altHref = withBase(alternatePath);
         style="color: var(--text-muted);"
       >
         <span>{dict.footerNote}</span>
-        <span class="font-mono-meta text-[11px]">Astro · React Flow · Cyclic Loop Engine</span>
+        <span class="font-mono-meta text-[11px]">Cyclic Loop Engine</span>
       </div>
     </footer>
 
@@ -189,6 +204,30 @@ const altHref = withBase(alternatePath);
           } catch (e) {}
           syncButton(next);
         });
+
+        var header = document.getElementById('site-header');
+        if (header && header.getAttribute('data-seamless') === 'true') {
+          var ticking = false;
+          function syncHeaderScroll() {
+            ticking = false;
+            if (window.scrollY > 12) {
+              header.setAttribute('data-scrolled', 'true');
+            } else {
+              header.removeAttribute('data-scrolled');
+            }
+          }
+          syncHeaderScroll();
+          window.addEventListener(
+            'scroll',
+            function () {
+              if (!ticking) {
+                ticking = true;
+                window.requestAnimationFrame(syncHeaderScroll);
+              }
+            },
+            { passive: true },
+          );
+        }
       })();
     </script>
   </body>

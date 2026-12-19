@@ -28,7 +28,34 @@
   --orbit-ring: rgba(56, 189, 248, 0.22);
   --orbit-ring-inner: rgba(148, 163, 184, 0.12);
   --hub-bg: rgba(12, 16, 24, 0.92);
-  --card-shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.36);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --card-shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.44);
+  --popover-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  --floating-bg: rgba(18, 22, 31, 0.84);
+
+  /* Home Hero background image transform & opacity controls */
+  --hero-bg-width: 840px;
+  --hero-bg-offset-x: 126px;
+  --hero-bg-offset-y: -4px;
+  --hero-bg-rotate: -4.5deg;
+  --hero-bg-opacity: 0.65;
+
+  /* Loop tier semantic pills (frosted high-contrast over unified cover blur) */
+  --tier-core-bg: rgba(10, 18, 28, 0.72);
+  --tier-core-border: rgba(56, 189, 248, 0.65);
+  --tier-core-text: #7dd3fc;
+
+  --tier-meta-bg: rgba(20, 14, 34, 0.74);
+  --tier-meta-border: rgba(167, 139, 250, 0.68);
+  --tier-meta-text: #ddd0ff;
+
+  --tier-sig-bg: rgba(30, 17, 10, 0.74);
+  --tier-sig-border: rgba(251, 146, 60, 0.68);
+  --tier-sig-text: #fed7aa;
+
+  --tier-full-bg: rgba(28, 21, 8, 0.74);
+  --tier-full-border: rgba(245, 185, 66, 0.7);
+  --tier-full-text: #fde088;
 
   /* Verification & authorship badges */
   --badge-draft-bg: rgba(245, 185, 66, 0.12);
@@ -134,7 +161,27 @@
   --orbit-ring: rgba(2, 132, 199, 0.24);
   --orbit-ring-inner: rgba(15, 23, 42, 0.1);
   --hub-bg: rgba(255, 255, 255, 0.94);
-  --card-shadow-hover: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --card-shadow-hover: 0 14px 30px rgba(15, 23, 42, 0.1);
+  --popover-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+  --floating-bg: rgba(255, 255, 255, 0.88);
+  --hero-bg-opacity: 0.65;
+
+  --tier-core-bg: rgba(240, 249, 255, 0.88);
+  --tier-core-border: rgba(2, 132, 199, 0.45);
+  --tier-core-text: #0369a1;
+
+  --tier-meta-bg: rgba(245, 243, 255, 0.88);
+  --tier-meta-border: rgba(124, 58, 237, 0.42);
+  --tier-meta-text: #6d28d9;
+
+  --tier-sig-bg: rgba(255, 247, 237, 0.88);
+  --tier-sig-border: rgba(234, 88, 12, 0.45);
+  --tier-sig-text: #c2410c;
+
+  --tier-full-bg: rgba(255, 251, 235, 0.9);
+  --tier-full-border: rgba(217, 119, 6, 0.48);
+  --tier-full-text: #92400e;
 
   --badge-draft-bg: #fef7e0;
   --badge-draft-border: #ead08c;
@@ -440,6 +487,155 @@ body {
 
 .detail-toc-link[data-toc-kind="notes"][aria-current="true"] .detail-toc-icon {
   color: var(--accent-primary);
+}
+
+/* Seamless top-bar transition on Home (transparent at top, frosted on scroll) */
+#site-header[data-seamless="true"] {
+  background-color: transparent;
+  border-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    backdrop-filter 200ms ease;
+}
+
+#site-header[data-seamless="true"][data-scrolled="true"] {
+  background-color: var(--bg-header);
+  border-color: var(--border-subtle);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Home Hero atmospheric cropped background (fixed container + free-floating image) */
+.hero-bg-mask-y {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 33%,
+    #000 55%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 33%,
+    #000 55%,
+    transparent 100%
+  );
+}
+
+.hero-bg-mask-x {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.18) 21%,
+    #000 42%,
+    #000 96%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.18) 21%,
+    #000 42%,
+    #000 96%,
+    transparent 100%
+  );
+}
+
+.hero-bg-img {
+  position: absolute;
+  top: 58%;
+  right: 0;
+  width: var(--hero-bg-width);
+  height: auto;
+  max-width: none;
+  display: block;
+  transform: translate(var(--hero-bg-offset-x), calc(-50% + var(--hero-bg-offset-y)))
+    rotate(var(--hero-bg-rotate));
+  opacity: var(--hero-bg-opacity);
+  user-select: none;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+@media (max-width: 639px) {
+  .hero-bg-img {
+    width: 520px;
+    transform: translate(96px, calc(-50% + var(--hero-bg-offset-y))) rotate(var(--hero-bg-rotate));
+  }
+}
+
+[data-theme="light"] .hero-bg-img-shared {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+[data-theme="dark"] .hero-img-light-only {
+  display: none;
+}
+
+[data-theme="light"] .hero-img-dark-only {
+  display: none;
+}
+
+.hero-visual-slot {
+  background:
+    radial-gradient(circle at 60% 45%, var(--accent-primary-soft), transparent 65%),
+    radial-gradient(circle at 30% 70%, var(--accent-signature-soft), transparent 55%),
+    var(--bg-surface);
+}
+
+/* Catalog vertical poster cards & unified blurred cover+loop stage */
+.poster-card {
+  box-shadow: var(--card-shadow);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.poster-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.poster-stage-blur {
+  position: absolute;
+  inset: -28px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(30px) saturate(2);
+  opacity: 0.5;
+  transform: scale(1.16);
+  pointer-events: none;
+}
+
+.poster-tier-badge {
+  backdrop-filter: blur(8px);
+}
+
+.poster-tier-badge[data-tier="core"] {
+  background-color: var(--tier-core-bg);
+  border-color: var(--tier-core-border);
+  color: var(--tier-core-text);
+}
+
+.poster-tier-badge[data-tier="meta"] {
+  background-color: var(--tier-meta-bg);
+  border-color: var(--tier-meta-border);
+  color: var(--tier-meta-text);
+}
+
+.poster-tier-badge[data-tier="signature"] {
+  background-color: var(--tier-sig-bg);
+  border-color: var(--tier-sig-border);
+  color: var(--tier-sig-text);
+}
+
+.poster-tier-badge[data-tier="full"] {
+  background-color: var(--tier-full-bg);
+  border-color: var(--tier-full-border);
+  color: var(--tier-full-text);
 }
 
 @media (prefers-reduced-motion: reduce) {

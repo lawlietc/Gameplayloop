@@ -30,10 +30,13 @@ export interface UiDictionary {
   jumpToSignature: string;
   backToCatalog: string;
   searchPlaceholder: string;
+  clearSearchAria: string;
   filterAll: string;
   filterGenre: string;
   filterPlatform: string;
   filterYear: string;
+  filterToggleLabel: string;
+  filterDrawerTitle: string;
   resetFilters: string;
   resultsCountTemplate: string;
   emptyStateTitle: string;

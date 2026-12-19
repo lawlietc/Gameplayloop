@@ -1,12 +1,25 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GameCatalog from '../../components/GameCatalog/GameCatalog';
-import { getDictionary, getOtherLocale } from '../../i18n';
+import { getDictionary, getOtherLocale, withBase } from '../../i18n';
 import { collectCatalogFacets, loadGames } from '../../lib/games';
 import { SUPPORTED_LOCALES, type SupportedLocale } from '../../lib/types';
 
 export function getStaticPaths() {
   return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+function findPublicHeroImage(stem: string): string | null {
+  const publicImagesDir = path.resolve(process.cwd(), 'public', 'images');
+  for (const ext of ['webp', 'png', 'jpg', 'jpeg']) {
+    const filename = `${stem}.${ext}`;
+    if (fs.existsSync(path.join(publicImagesDir, filename))) {
+      return withBase(`images/${filename}`);
+    }
+  }
+  return null;
 }
 
 const { lang } = Astro.params as { lang: SupportedLocale };
@@ -16,12 +29,18 @@ const otherLocale = getOtherLocale(lang);
 const games = loadGames(lang, undefined, base);
 const facets = collectCatalogFacets(games);
 
+const heroImageDefault = findPublicHeroImage('hero-visual');
+const heroImageLight = findPublicHeroImage('hero-visual-light');
+
 const catalogLabels = {
   searchPlaceholder: dict.searchPlaceholder,
+  clearSearchAria: dict.clearSearchAria,
   filterAll: dict.filterAll,
   filterGenre: dict.filterGenre,
   filterPlatform: dict.filterPlatform,
   filterYear: dict.filterYear,
+  filterToggleLabel: dict.filterToggleLabel,
+  filterDrawerTitle: dict.filterDrawerTitle,
   resetFilters: dict.resetFilters,
   resultsCountTemplate: dict.resultsCountTemplate,
   emptyStateTitle: dict.emptyStateTitle,
@@ -31,8 +50,6 @@ const catalogLabels = {
   hasSignatureOnly: dict.hasSignatureOnly,
   coreOnly: dict.coreOnly,
   noCoverBadge: dict.noCoverBadge,
-  updatedLabel: dict.updatedLabel,
-  nodesUnit: dict.nodesUnit,
   catalogStatus: dict.catalogStatus,
 };
 ---
@@ -42,34 +59,125 @@ const catalogLabels = {
   title={dict.navCatalog}
   description={dict.tagline}
   alternatePath={`${otherLocale}/`}
+  compactTop={true}
+  seamlessHeader={true}
 >
-  <section
-    class="mb-10 border-b pb-9"
-    style="border-color: var(--border-subtle);"
-  >
-    <div
-      class="mb-3 inline-flex items-center gap-2 font-mono-meta text-[11px] uppercase tracking-[0.16em]"
-      style="color: var(--accent-primary);"
-    >
-      <span
-        class="inline-block h-1.5 w-1.5 rounded-full"
-        style="background-color: var(--accent-primary);"
-      ></span>
-      {dict.heroEyebrow}
-    </div>
-    <h1
-      class="font-display max-w-3xl text-3xl font-bold leading-tight sm:text-5xl"
-      style="color: var(--text-primary);"
-    >
-      {dict.heroTitle}
-    </h1>
-    <p
-      class="mt-4 max-w-2xl text-base leading-relaxed"
-      style="color: var(--text-secondary);"
-    >
-      {dict.tagline}
-    </p>
-  </section>
+  {heroImageDefault ? (
+    <section class="relative -mt-[60px] mb-4 overflow-hidden pt-[96px] pb-9">
+      <div
+        class="hero-bg-mask-y pointer-events-none absolute inset-0"
+        aria-hidden="true"
+      >
+        <div class="hero-bg-mask-x absolute inset-0 overflow-hidden">
+          <img
+            src={heroImageDefault}
+            alt=""
+            loading="eager"
+            class={`hero-bg-img ${
+              heroImageLight ? 'hero-img-dark-only' : 'hero-bg-img-shared'
+            }`}
+          />
+          {heroImageLight && (
+            <img
+              src={heroImageLight}
+              alt=""
+              loading="eager"
+              class="hero-bg-img hero-img-light-only"
+            />
+          )}
+        </div>
+      </div>
+
+      <div class="relative z-10 max-w-xl">
+        <div
+          class="mb-1.5 inline-flex items-center gap-2 text-xs font-medium tracking-wide"
+          style="color: var(--accent-primary);"
+        >
+          <span
+            class="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
+            style="background-color: var(--accent-primary);"
+          ></span>
+          {dict.tagline}
+        </div>
+        <h1
+          class="font-display text-2xl font-bold leading-tight sm:text-3xl lg:text-[36px]"
+          style="color: var(--text-primary);"
+        >
+          {dict.heroTitle}
+        </h1>
+      </div>
+    </section>
+  ) : (
+    <section class="mb-4 grid grid-cols-1 items-center gap-3 py-5 sm:mb-5 md:grid-cols-[minmax(0,1fr)_auto] md:gap-6">
+      <div>
+        <div
+          class="mb-1.5 inline-flex items-center gap-2 text-xs font-medium tracking-wide"
+          style="color: var(--accent-primary);"
+        >
+          <span
+            class="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
+            style="background-color: var(--accent-primary);"
+          ></span>
+          {dict.tagline}
+        </div>
+        <h1
+          class="font-display max-w-2xl text-2xl font-bold leading-tight sm:text-3xl lg:text-[34px]"
+          style="color: var(--text-primary);"
+        >
+          {dict.heroTitle}
+        </h1>
+      </div>
+
+      <div
+        class="hero-visual-slot relative flex aspect-video w-full max-w-[260px] items-center justify-center overflow-hidden rounded-xl border md:w-[240px] md:justify-self-end"
+        style="border-color: var(--border-subtle);"
+      >
+        <svg
+          width="220"
+          height="124"
+          viewBox="0 0 260 146"
+          fill="none"
+          aria-hidden="true"
+          class="max-w-[82%]"
+        >
+          <ellipse
+            cx="130"
+            cy="73"
+            rx="102"
+            ry="44"
+            stroke="var(--accent-primary)"
+            stroke-opacity="0.28"
+            stroke-width="1.2"
+            stroke-dasharray="5 5"
+          />
+          <ellipse
+            cx="130"
+            cy="73"
+            rx="68"
+            ry="30"
+            stroke="var(--accent-signature)"
+            stroke-opacity="0.45"
+            stroke-width="1.3"
+            stroke-dasharray="3 4"
+          />
+          <circle
+            cx="130"
+            cy="73"
+            r="24"
+            stroke="var(--accent-primary)"
+            stroke-opacity="0.65"
+            stroke-width="1.5"
+          />
+          <circle cx="130" cy="73" r="5.5" fill="var(--accent-primary)" />
+          <circle cx="232" cy="73" r="4.5" fill="var(--accent-primary)" />
+          <circle cx="184" cy="54" r="4" fill="var(--accent-signature)" />
+          <circle cx="74" cy="91" r="4" fill="var(--node-reward-accent)" />
+          <circle cx="111" cy="52" r="3.8" fill="var(--node-progression-accent)" />
+          <circle cx="151" cy="94" r="3.8" fill="var(--node-challenge-accent)" />
+        </svg>
+      </div>
+    </section>
+  )}
 
   <GameCatalog
     client:load
