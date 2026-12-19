@@ -21,6 +21,11 @@ export interface UiDictionary {
   coreLoopBadge: string;
   signatureLoopBadge: string;
   metaLoopBadge: string;
+  detailTocAria: string;
+  detailTocCore: string;
+  detailTocSignature: string;
+  detailTocMeta: string;
+  detailTocNotes: string;
   zoomFromLabel: (nodeLabel: string) => string;
   jumpToSignature: string;
   backToCatalog: string;
@@ -28,7 +33,7 @@ export interface UiDictionary {
   filterAll: string;
   filterGenre: string;
   filterPlatform: string;
-  filterMonetization: string;
+  filterYear: string;
   resetFilters: string;
   resultsCountTemplate: string;
   emptyStateTitle: string;

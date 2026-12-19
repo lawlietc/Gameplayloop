@@ -6,11 +6,7 @@ import {
 } from '../../lib/filter-games';
 import { VERIFICATION_BADGE_STYLES, normalizeBasePath } from '../../lib/constants';
 import { NODE_STYLE_MAP } from '../../lib/layout-loop-graph';
-import {
-  translateGenre,
-  translateMonetization,
-  translatePlatform,
-} from '../../i18n/taxonomy';
+import { translateGenre, translatePlatform } from '../../i18n/taxonomy';
 import type {
   AuthorshipType,
   GameEntry,
@@ -24,7 +20,7 @@ export interface CatalogUiLabels {
   filterAll: string;
   filterGenre: string;
   filterPlatform: string;
-  filterMonetization: string;
+  filterYear: string;
   resetFilters: string;
   resultsCountTemplate: string;
   emptyStateTitle: string;
@@ -169,7 +165,7 @@ export default function GameCatalog({
   const [search, setSearch] = useState('');
   const [genre, setGenre] = useState('');
   const [platform, setPlatform] = useState('');
-  const [monetization, setMonetization] = useState('');
+  const [year, setYear] = useState('');
   const [failedCovers, setFailedCovers] = useState<Record<string, boolean>>({});
   const [urlHydrated, setUrlHydrated] = useState(false);
 
@@ -178,7 +174,7 @@ export default function GameCatalog({
     if (initial.search) setSearch(initial.search);
     if (initial.genre) setGenre(initial.genre);
     if (initial.platform) setPlatform(initial.platform);
-    if (initial.monetization) setMonetization(initial.monetization);
+    if (initial.year) setYear(initial.year);
     setUrlHydrated(true);
   }, []);
 
@@ -188,18 +184,18 @@ export default function GameCatalog({
     if (search.trim()) params.set('q', search.trim());
     if (genre) params.set('genre', genre);
     if (platform) params.set('platform', platform);
-    if (monetization) params.set('monetization', monetization);
+    if (year) params.set('year', year);
     const queryStr = params.toString();
     const nextUrl = `${window.location.pathname}${queryStr ? `?${queryStr}` : ''}${window.location.hash}`;
     window.history.replaceState(null, '', nextUrl);
-  }, [urlHydrated, search, genre, platform, monetization]);
+  }, [urlHydrated, search, genre, platform, year]);
 
   const filtered = useMemo(
-    () => filterGames(games, { search, genre, platform, monetization }),
-    [games, search, genre, platform, monetization],
+    () => filterGames(games, { search, genre, platform, year }),
+    [games, search, genre, platform, year],
   );
 
-  const hasActiveFilter = Boolean(search || genre || platform || monetization);
+  const hasActiveFilter = Boolean(search || genre || platform || year);
   const normalizedBase = normalizeBasePath(baseUrl);
   const resultsText = labels.resultsCountTemplate
     .replace('{shown}', String(filtered.length))
@@ -209,14 +205,14 @@ export default function GameCatalog({
     setSearch('');
     setGenre('');
     setPlatform('');
-    setMonetization('');
+    setYear('');
   }
 
   function applyQuickSearch(term: string) {
     setSearch(term);
     setGenre('');
     setPlatform('');
-    setMonetization('');
+    setYear('');
   }
 
   return (
@@ -292,9 +288,9 @@ export default function GameCatalog({
             </select>
 
             <select
-              aria-label={labels.filterMonetization}
-              value={monetization}
-              onChange={(e) => setMonetization(e.target.value)}
+              aria-label={labels.filterYear}
+              value={year}
+              onChange={(e) => setYear(e.target.value)}
               className="w-full rounded-md border px-3 py-2 text-xs font-medium focus:outline-none"
               style={{
                 borderColor: 'var(--border-subtle)',
@@ -303,11 +299,11 @@ export default function GameCatalog({
               }}
             >
               <option value="">
-                {labels.filterMonetization}: {labels.filterAll}
+                {labels.filterYear}: {labels.filterAll}
               </option>
-              {facets.monetization.map((item) => (
-                <option key={item} value={item}>
-                  {translateMonetization(item, locale)}
+              {facets.years.map((item) => (
+                <option key={item} value={String(item)}>
+                  {item}
                 </option>
               ))}
             </select>
@@ -434,67 +430,62 @@ export default function GameCatalog({
                   )}
                 </div>
 
-                <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
-                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium"
-                        style={{
-                          backgroundColor: badge.bg,
-                          borderColor: badge.border,
-                          color: badge.text,
-                        }}
-                        title={statusTitle}
-                      >
+                <div className="flex min-w-0 flex-1 flex-col justify-between p-4 sm:p-5">
+                  <div>
+                    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span
-                          className="inline-block h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: badge.dot }}
-                        />
-                        {statusCopy.label}
-                      </span>
-                      <span
-                        className="rounded-full border px-2 py-0.5 font-mono text-[10px]"
-                        style={
-                          game.loops.signature
-                            ? {
-                                borderColor: 'var(--accent-signature-border)',
-                                backgroundColor: 'var(--accent-signature-soft)',
-                                color: 'var(--accent-signature)',
-                              }
-                            : {
-                                borderColor: 'var(--border-subtle)',
-                                backgroundColor: 'var(--bg-elevated)',
-                                color: 'var(--text-muted)',
-                              }
-                        }
-                      >
-                        {loopTierLabel} · {nodeSummary} {labels.nodesUnit}
+                          className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium"
+                          style={{
+                            backgroundColor: badge.bg,
+                            borderColor: badge.border,
+                            color: badge.text,
+                          }}
+                          title={statusTitle}
+                        >
+                          <span
+                            className="inline-block h-1.5 w-1.5 rounded-full"
+                            style={{ backgroundColor: badge.dot }}
+                          />
+                          {statusCopy.label}
+                        </span>
+                        <span
+                          className="rounded-full border px-2 py-0.5 font-mono text-[10px]"
+                          style={
+                            game.loops.signature
+                              ? {
+                                  borderColor: 'var(--accent-signature-border)',
+                                  backgroundColor: 'var(--accent-signature-soft)',
+                                  color: 'var(--accent-signature)',
+                                }
+                              : {
+                                  borderColor: 'var(--border-subtle)',
+                                  backgroundColor: 'var(--bg-elevated)',
+                                  color: 'var(--text-muted)',
+                                }
+                          }
+                        >
+                          {loopTierLabel} · {nodeSummary} {labels.nodesUnit}
+                        </span>
+                      </div>
+                      <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                        {labels.updatedLabel} {game.updatedAt}
                       </span>
                     </div>
-                    <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                      {labels.updatedLabel} {game.updatedAt}
-                    </span>
-                  </div>
 
-                  <h2
-                    className="font-display text-xl font-bold leading-snug transition-colors sm:text-2xl"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    <a
-                      href={href}
-                      className="no-underline after:absolute after:inset-0 focus:outline-none"
-                      style={{ color: 'inherit' }}
+                    <h2
+                      className="font-display text-xl font-bold leading-snug transition-colors sm:text-2xl"
+                      style={{ color: 'var(--text-primary)' }}
                     >
-                      {game.title}
-                    </a>
-                  </h2>
-
-                  <p
-                    className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed sm:text-sm"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
-                    {game.summary}
-                  </p>
+                      <a
+                        href={href}
+                        className="no-underline after:absolute after:inset-0 focus:outline-none"
+                        style={{ color: 'inherit' }}
+                      >
+                        {game.title}
+                      </a>
+                    </h2>
+                  </div>
 
                   <div
                     className="relative z-10 mt-4 flex flex-wrap gap-1.5 border-t pt-3"
@@ -545,24 +536,6 @@ export default function GameCatalog({
                         +{extraPlatformCount}
                       </span>
                     )}
-                    {game.monetization.slice(0, 2).map((m) => {
-                      const label = translateMonetization(m, locale);
-                      return (
-                        <button
-                          key={m}
-                          type="button"
-                          onClick={() => applyQuickSearch(label)}
-                          className="cursor-pointer rounded border px-2 py-0.5 font-mono text-[11px] transition-opacity hover:opacity-80"
-                          style={{
-                            borderColor: 'var(--chip-monet-border)',
-                            backgroundColor: 'var(--chip-monet-bg)',
-                            color: 'var(--chip-monet-text)',
-                          }}
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
                   </div>
                 </div>
               </article>

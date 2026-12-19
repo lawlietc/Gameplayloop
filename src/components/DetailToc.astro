@@ -1,0 +1,214 @@
+---
+import type { DetailTocItem } from '../lib/detail-toc';
+
+interface Props {
+  items: DetailTocItem[];
+  ariaLabel: string;
+}
+
+const { items, ariaLabel } = Astro.props;
+const loopItems = items.filter((item) => item.group === 'loops');
+const notesItems = items.filter((item) => item.group === 'notes');
+const defaultActiveId = items[0]?.id ?? '';
+---
+
+<nav
+  data-detail-toc
+  aria-label={ariaLabel}
+  class="detail-toc-bar sticky z-20 mb-5 rounded-xl border px-2.5 py-2 backdrop-blur-md"
+>
+  <div class="detail-toc-scroll flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+    <div class="flex shrink-0 items-center gap-1.5">
+      {loopItems.map((item) => (
+        <a
+          href={`#${item.id}`}
+          data-toc-link={item.id}
+          data-toc-kind={item.kind}
+          aria-current={item.id === defaultActiveId ? 'true' : undefined}
+          class="detail-toc-link inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors"
+        >
+          <span
+            class="detail-toc-dot inline-block h-1.5 w-1.5 shrink-0 rounded-full"
+            aria-hidden="true"
+          ></span>
+          <span>{item.label}</span>
+        </a>
+      ))}
+    </div>
+
+    {notesItems.length > 0 && (
+      <>
+        <span
+          class="mx-1 h-4 w-px shrink-0"
+          style="background-color: var(--border-strong);"
+          aria-hidden="true"
+        ></span>
+        <div class="flex shrink-0 items-center gap-1.5">
+          {notesItems.map((item) => (
+            <a
+              href={`#${item.id}`}
+              data-toc-link={item.id}
+              data-toc-kind={item.kind}
+              aria-current={item.id === defaultActiveId ? 'true' : undefined}
+              class="detail-toc-link inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors"
+            >
+              <svg
+                class="detail-toc-icon shrink-0"
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3.5 2.5h6.5L13 5.5v8a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1Z"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M5.25 7.5h5.5M5.25 10.25h4"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span>{item.label}</span>
+            </a>
+          ))}
+        </div>
+      </>
+    )}
+  </div>
+</nav>
+
+<script>
+  import { resolveActiveTocId } from '../lib/detail-toc';
+
+  function initDetailToc() {
+    const foundNav = document.querySelector<HTMLElement>('[data-detail-toc]');
+    if (!foundNav) return;
+    const nav: HTMLElement = foundNav;
+
+    const scrollContainer = nav.querySelector<HTMLElement>('.detail-toc-scroll');
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    if (links.length === 0) return;
+
+    const items = links
+      .map((link) => ({ id: link.dataset.tocLink ?? '' }))
+      .filter((item) => item.id.length > 0);
+
+    const header = document.getElementById('site-header');
+    let activeId = items[0]?.id ?? '';
+    let clickLockUntil = 0;
+    let rafId = 0;
+
+    function syncStickyOffset() {
+      const headerHeight = header ? Math.round(header.getBoundingClientRect().height) : 58;
+      nav.style.setProperty('--site-header-height', `${headerHeight}px`);
+    }
+
+    function ensureLinkVisibleHorizontally(link: HTMLAnchorElement) {
+      if (!scrollContainer || scrollContainer.scrollWidth <= scrollContainer.clientWidth) return;
+      const containerRect = scrollContainer.getBoundingClientRect();
+      const linkRect = link.getBoundingClientRect();
+      const padding = 12;
+      if (linkRect.left < containerRect.left + padding) {
+        scrollContainer.scrollLeft -= containerRect.left + padding - linkRect.left;
+      } else if (linkRect.right > containerRect.right - padding) {
+        scrollContainer.scrollLeft += linkRect.right - (containerRect.right - padding);
+      }
+    }
+
+    function setActive(nextId: string) {
+      if (!nextId) return;
+      activeId = nextId;
+      for (const link of links) {
+        const isCurrent = link.dataset.tocLink === nextId;
+        if (isCurrent) {
+          link.setAttribute('aria-current', 'true');
+          ensureLinkVisibleHorizontally(link);
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      }
+    }
+
+    function computeActiveFromScroll() {
+      if (Date.now() < clickLockUntil) return;
+      const headerHeight = header ? header.getBoundingClientRect().height : 58;
+      const tocHeight = nav.getBoundingClientRect().height;
+      const threshold = headerHeight + tocHeight + 28;
+      const tops: Record<string, number> = {};
+
+      for (const item of items) {
+        const el = document.getElementById(item.id);
+        if (el) {
+          tops[item.id] = el.getBoundingClientRect().top;
+        }
+      }
+
+      const isAtBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      const nextId = resolveActiveTocId(items, tops, threshold, isAtBottom);
+      if (nextId && nextId !== activeId) {
+        setActive(nextId);
+      }
+    }
+
+    function onScroll() {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        computeActiveFromScroll();
+      });
+    }
+
+    for (const link of links) {
+      link.addEventListener('click', (event) => {
+        const targetId = link.dataset.tocLink;
+        if (!targetId) return;
+        const target = document.getElementById(targetId);
+        if (!target) return;
+
+        event.preventDefault();
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        clickLockUntil = Date.now() + (reducedMotion ? 80 : 700);
+        setActive(targetId);
+
+        target.scrollIntoView({
+          behavior: reducedMotion ? 'auto' : 'smooth',
+          block: 'start',
+        });
+
+        const nextHash = `#${targetId}`;
+        if (window.location.hash !== nextHash) {
+          window.history.pushState(null, '', nextHash);
+        }
+      });
+    }
+
+    syncStickyOffset();
+
+    const initialHashId = window.location.hash.replace(/^#/, '');
+    if (items.some((item) => item.id === initialHashId)) {
+      setActive(initialHashId);
+    } else {
+      computeActiveFromScroll();
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', () => {
+      syncStickyOffset();
+      onScroll();
+    });
+    window.addEventListener('hashchange', () => {
+      const hashId = window.location.hash.replace(/^#/, '');
+      if (items.some((item) => item.id === hashId)) {
+        setActive(hashId);
+      }
+    });
+  }
+
+  initDetailToc();
+</script>

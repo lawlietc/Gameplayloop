@@ -6,6 +6,7 @@ import {
   loadGames,
   loadGameById,
   filterGames,
+  collectCatalogFacets,
   parseCatalogQueryFromSearch,
 } from '../src/lib/games';
 import {
@@ -119,9 +120,14 @@ describe('bilingual content loader & filter seam', () => {
     expect(loadedEn?.loops.core.edges[0].type).toBe('flow');
   });
 
-  it('filters games by genre, platform, monetization, and cross-locale keyword search', () => {
+  it('filters games by genre, platform, year, and cross-locale keyword search', () => {
     const repoGamesDir = path.resolve(process.cwd(), 'content', 'games');
     const zhGames = loadGames('zh', repoGamesDir);
+
+    // Collect catalog facets including descending unique release years
+    const facets = collectCatalogFacets(zhGames);
+    expect(facets.years).toEqual([2022, 2018, 1998]);
+    expect('monetization' in facets).toBe(false);
 
     // Search English title and English summary while viewing zh catalog
     const byEnTitle = filterGames(zhGames, { search: 'vampire' });
@@ -138,20 +144,24 @@ describe('bilingual content loader & filter seam', () => {
     const byZhSummary = filterGames(enGames, { search: '皮卡丘' });
     expect(byZhSummary.map((g) => g.id)).toEqual(['pokemon-yellow']);
 
-    // Filter by genre + platform + monetization
+    // Filter by genre + platform + release year
     const filtered = filterGames(zhGames, {
       genre: 'RPG',
       platform: 'Handheld',
-      monetization: 'Buy-to-Play',
+      year: '1998',
     });
     expect(filtered.map((g) => g.id)).toEqual(['pokemon-yellow']);
+
+    // Search by release year keyword
+    const byYearSearch = filterGames(zhGames, { search: '2018' });
+    expect(byYearSearch.map((g) => g.id)).toEqual(['monster-hunter-world']);
 
     // Search by tag
     const byTag = filterGames(zhGames, { search: 'link-cable' });
     expect(byTag.map((g) => g.id)).toEqual(['pokemon-yellow']);
 
     // Non-matching combination
-    const empty = filterGames(zhGames, { genre: 'RPG', monetization: 'IAA' });
+    const empty = filterGames(zhGames, { genre: 'RPG', year: '2022' });
     expect(empty).toEqual([]);
   });
 
@@ -364,13 +374,13 @@ describe('bilingual content loader & filter seam', () => {
       search: '属性克制',
       genre: '',
       platform: '',
-      monetization: '',
+      year: '',
     });
-    expect(parseCatalogQueryFromSearch('?q=Game+Boy&genre=RPG')).toEqual({
+    expect(parseCatalogQueryFromSearch('?q=Game+Boy&genre=RPG&year=1998')).toEqual({
       search: 'Game Boy',
       genre: 'RPG',
       platform: '',
-      monetization: '',
+      year: '1998',
     });
   });
 });

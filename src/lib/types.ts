@@ -198,7 +198,7 @@ export interface GameFilterQuery {
   search?: string;
   genre?: string;
   platform?: string;
-  monetization?: string;
+  year?: string;
 }
 
 export interface ValidationIssue {

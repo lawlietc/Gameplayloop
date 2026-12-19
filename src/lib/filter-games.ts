@@ -1,17 +1,17 @@
-import type { GameEntry, GameFilterQuery, MonetizationModel } from './types';
+import type { GameEntry, GameFilterQuery } from './types';
 import { getAllTermLabels } from '../i18n/taxonomy';
 
 export interface CatalogFacets {
   genres: string[];
   platforms: string[];
-  monetization: MonetizationModel[];
+  years: number[];
 }
 
 export function filterGames(games: GameEntry[], query: GameFilterQuery): GameEntry[] {
   const searchTerm = query.search?.trim().toLowerCase() ?? '';
   const genre = query.genre?.trim() ?? '';
   const platform = query.platform?.trim() ?? '';
-  const monetization = query.monetization?.trim() ?? '';
+  const year = query.year?.trim() ?? '';
 
   return games.filter((game) => {
     if (genre && !game.genres.includes(genre)) {
@@ -20,7 +20,7 @@ export function filterGames(games: GameEntry[], query: GameFilterQuery): GameEnt
     if (platform && !game.platforms.includes(platform)) {
       return false;
     }
-    if (monetization && !game.monetization.includes(monetization as MonetizationModel)) {
+    if (year && (game.releaseYear === null || String(game.releaseYear) !== year)) {
       return false;
     }
     if (searchTerm) {
@@ -30,6 +30,7 @@ export function filterGames(games: GameEntry[], query: GameFilterQuery): GameEnt
         ...game.allTitles,
         game.summary,
         ...game.allSummaries,
+        game.releaseYear !== null ? String(game.releaseYear) : '',
         ...game.tags.flatMap((t) => getAllTermLabels('tags', t)),
         ...game.allTagLabels,
         ...game.genres.flatMap((g) => getAllTermLabels('genres', g)),
@@ -50,18 +51,18 @@ export function filterGames(games: GameEntry[], query: GameFilterQuery): GameEnt
 export function collectCatalogFacets(games: GameEntry[]): CatalogFacets {
   const genres = new Set<string>();
   const platforms = new Set<string>();
-  const monetization = new Set<MonetizationModel>();
+  const years = new Set<number>();
 
   for (const game of games) {
     for (const g of game.genres) genres.add(g);
     for (const p of game.platforms) platforms.add(p);
-    for (const m of game.monetization) monetization.add(m);
+    if (game.releaseYear !== null) years.add(game.releaseYear);
   }
 
   return {
     genres: [...genres].sort((a, b) => a.localeCompare(b)),
     platforms: [...platforms].sort((a, b) => a.localeCompare(b)),
-    monetization: [...monetization].sort((a, b) => a.localeCompare(b)),
+    years: [...years].sort((a, b) => b - a),
   };
 }
 
@@ -71,7 +72,7 @@ export function parseCatalogQueryFromSearch(searchString: string): Required<Game
     search: (params.get('q') ?? '').trim(),
     genre: (params.get('genre') ?? '').trim(),
     platform: (params.get('platform') ?? '').trim(),
-    monetization: (params.get('monetization') ?? '').trim(),
+    year: (params.get('year') ?? '').trim(),
   };
 }
 
