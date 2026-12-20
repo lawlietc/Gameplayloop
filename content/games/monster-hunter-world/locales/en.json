@@ -44,7 +44,7 @@
         },
         "stagger_route": {
           "label": "Route Part Staggers, Enrage & Status",
-          "detail": "Rather than tunnel-visioning one weak spot, allocate damage across legs (trips), heads (KOs/breaks), tails, or status buildup (e.g., Sleep for 2× wake-up strikes), timing trips right after enrage to maximize enrage damage/Agitator multipliers and shorten dangerous phases."
+          "detail": "Rather than tunnel-visioning one weak spot, allocate damage across legs (trips), heads (KOs/breaks), tails, or status buildup (e.g., Sleep for 2× wake-up strikes), timing trips right after enrage to stack the per-monster enrage damage bonus with Agitator and shorten dangerous phases."
         },
         "burst_cashout": {
           "label": "Cash Out Knockdowns & Tool Windows",
