@@ -18,6 +18,11 @@ export interface UiDictionary {
   themeToggleAria: string;
   viewLoopLabel: string;
   viewFlowLabel: string;
+  canvasDragEnable: string;
+  canvasDragDisable: string;
+  canvasDragEnabledToast: string;
+  canvasDragDisabledToast: string;
+  canvasResetView: string;
   coreLoopBadge: string;
   signatureLoopBadge: string;
   metaLoopBadge: string;

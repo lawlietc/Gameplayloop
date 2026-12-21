@@ -382,6 +382,34 @@ body {
   fill: currentColor;
 }
 
+.loop-graph-drag-off .react-flow__pane {
+  touch-action: pan-y !important;
+}
+
+.loop-graph-drag-on .react-flow__pane {
+  touch-action: none !important;
+}
+
+.react-flow__controls-button.loop-drag-active-btn {
+  background: var(--accent-primary-soft) !important;
+  color: var(--accent-primary) !important;
+}
+
+@keyframes loopToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.loop-graph-toast {
+  animation: loopToastIn 160ms ease-out;
+}
+
 @keyframes orbitSpin {
   from {
     transform: rotate(0deg);

@@ -1,11 +1,13 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Background,
   BackgroundVariant,
   BaseEdge,
+  ControlButton,
   Controls,
   EdgeLabelRenderer,
   Handle,
+  Panel,
   Position,
   ReactFlow,
   ReactFlowProvider,
@@ -16,6 +18,11 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { LOOP_NODE_DIMENSIONS } from '../../lib/constants';
+import {
+  computePinchPanViewport,
+  computeTouchPairMetrics,
+  type TouchPairMetrics,
+} from '../../lib/loop-viewport';
 import type { LoopEdgeType, LoopNodeType, ResolvedLoop } from '../../lib/types';
 import {
   EDGE_STYLE_MAP,
@@ -36,7 +43,15 @@ interface LoopGraphProps {
   legendEdgesLabel: string;
   viewLoopLabel: string;
   viewFlowLabel: string;
+  canvasDragEnableLabel: string;
+  canvasDragDisableLabel: string;
+  canvasDragEnabledToastLabel: string;
+  canvasDragDisabledToastLabel: string;
+  canvasResetViewLabel: string;
 }
+
+const MIN_ZOOM = 0.4;
+const MAX_ZOOM = 1.5;
 
 interface OrbitHubData extends Record<string, unknown> {
   rx: number;
@@ -305,10 +320,52 @@ function LoopGraphCanvas({
   legendEdgesLabel,
   viewLoopLabel,
   viewFlowLabel,
+  canvasDragEnableLabel,
+  canvasDragDisableLabel,
+  canvasDragEnabledToastLabel,
+  canvasDragDisabledToastLabel,
+  canvasResetViewLabel,
 }: LoopGraphProps) {
   const [mode, setMode] = useState<LoopLayoutMode>('cyclic');
   const [hoveredEdgeId, setHoveredEdgeId] = useState<string | null>(null);
-  const { fitView } = useReactFlow();
+  const [canvasDragEnabled, setCanvasDragEnabled] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const canvasWrapperRef = useRef<HTMLDivElement>(null);
+  const { fitView, getViewport, setViewport } = useReactFlow();
+
+  function showToast(message: string) {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setToastMessage(message);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 1800);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  function handleToggleCanvasDrag() {
+    const next = !canvasDragEnabled;
+    setCanvasDragEnabled(next);
+    showToast(next ? canvasDragEnabledToastLabel : canvasDragDisabledToastLabel);
+  }
+
+  function handleResetView() {
+    fitView({ padding: 0.14, duration: 240 });
+    if (canvasDragEnabled) {
+      setCanvasDragEnabled(false);
+      showToast(canvasDragDisabledToastLabel);
+    }
+  }
 
   const { nodes, edges, usedNodeTypes, usedEdgeTypes, canvasHeight } = useMemo(() => {
     const layout = layoutLoopGraph(loop, { mode, direction: 'LR' });
@@ -364,11 +421,98 @@ function LoopGraphCanvas({
 
   useEffect(() => {
     setHoveredEdgeId(null);
+    setCanvasDragEnabled(false);
     const timer = window.setTimeout(() => {
       fitView({ padding: 0.14, duration: 240 });
     }, 30);
     return () => window.clearTimeout(timer);
   }, [mode, fitView]);
+
+  // Default touch drag OFF: 1-finger swipes scroll page natively; 2-finger pinch simultaneously zooms & pans canvas.
+  // Desktop mouse wheel always scrolls page (preventScrolling={false}) while left-click drags canvas freely.
+  useEffect(() => {
+    const wrapper = canvasWrapperRef.current;
+    if (!wrapper || canvasDragEnabled) return;
+
+    let prevPair: TouchPairMetrics | null = null;
+    let wasPinching = false;
+
+    function isInteractiveControlTarget(target: EventTarget | null): boolean {
+      return (
+        target instanceof Element &&
+        Boolean(target.closest('.react-flow__controls, .react-flow__panel, button, a'))
+      );
+    }
+
+    function handleTouchStart(event: TouchEvent) {
+      if (isInteractiveControlTarget(event.target)) return;
+
+      if (event.touches.length === 2) {
+        event.stopPropagation();
+        event.preventDefault();
+        const rect = wrapper!.getBoundingClientRect();
+        prevPair = computeTouchPairMetrics(event.touches[0], event.touches[1], rect);
+        wasPinching = true;
+        return;
+      }
+
+      if (event.touches.length === 1) {
+        event.stopPropagation();
+        if (wasPinching) {
+          event.preventDefault();
+        }
+      }
+    }
+
+    function handleTouchMove(event: TouchEvent) {
+      if (isInteractiveControlTarget(event.target)) return;
+
+      if (event.touches.length === 2) {
+        event.stopPropagation();
+        event.preventDefault();
+        const rect = wrapper!.getBoundingClientRect();
+        const nextPair = computeTouchPairMetrics(event.touches[0], event.touches[1], rect);
+        if (prevPair) {
+          const nextViewport = computePinchPanViewport(getViewport(), prevPair, nextPair, {
+            minZoom: MIN_ZOOM,
+            maxZoom: MAX_ZOOM,
+          });
+          setViewport(nextViewport);
+        }
+        prevPair = nextPair;
+        wasPinching = true;
+        return;
+      }
+
+      if (event.touches.length === 1) {
+        event.stopPropagation();
+        if (wasPinching) {
+          event.preventDefault();
+        }
+      }
+    }
+
+    function handleTouchEnd(event: TouchEvent) {
+      if (event.touches.length < 2) {
+        prevPair = null;
+      }
+      if (event.touches.length === 0) {
+        wasPinching = false;
+      }
+    }
+
+    wrapper.addEventListener('touchstart', handleTouchStart, { capture: true, passive: false });
+    wrapper.addEventListener('touchmove', handleTouchMove, { capture: true, passive: false });
+    wrapper.addEventListener('touchend', handleTouchEnd, { capture: true, passive: true });
+    wrapper.addEventListener('touchcancel', handleTouchEnd, { capture: true, passive: true });
+
+    return () => {
+      wrapper.removeEventListener('touchstart', handleTouchStart, { capture: true });
+      wrapper.removeEventListener('touchmove', handleTouchMove, { capture: true });
+      wrapper.removeEventListener('touchend', handleTouchEnd, { capture: true });
+      wrapper.removeEventListener('touchcancel', handleTouchEnd, { capture: true });
+    };
+  }, [canvasDragEnabled, getViewport, setViewport]);
 
   const hoverContextValue = useMemo(
     () => ({ hoveredEdgeId, setHoveredEdgeId }),
@@ -493,8 +637,9 @@ function LoopGraphCanvas({
         </div>
 
         <div
+          ref={canvasWrapperRef}
           style={{ height: canvasHeight, backgroundColor: 'var(--bg-canvas)' }}
-          className="w-full"
+          className={`w-full ${canvasDragEnabled ? 'loop-graph-drag-on' : 'loop-graph-drag-off'}`}
         >
           <ReactFlow
             nodes={nodes}
@@ -508,10 +653,11 @@ function LoopGraphCanvas({
             nodesDraggable={false}
             nodesConnectable={false}
             elementsSelectable={false}
+            preventScrolling={false}
             zoomOnScroll={false}
             panOnDrag={true}
-            minZoom={0.4}
-            maxZoom={1.5}
+            minZoom={MIN_ZOOM}
+            maxZoom={MAX_ZOOM}
             proOptions={{ hideAttribution: true }}
           >
             <Background
@@ -520,7 +666,73 @@ function LoopGraphCanvas({
               size={1.2}
               color="var(--grid-dot)"
             />
-            <Controls showInteractive={false} />
+            <Controls showInteractive={false} showFitView={false}>
+              <ControlButton
+                onClick={handleResetView}
+                aria-label={canvasResetViewLabel}
+                title={canvasResetViewLabel}
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ fill: 'none' }}>
+                  <circle cx="12" cy="12" r="6.5" stroke="currentColor" strokeWidth="1.8" />
+                  <circle cx="12" cy="12" r="1.75" fill="currentColor" style={{ fill: 'currentColor' }} />
+                  <path
+                    d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </ControlButton>
+              <ControlButton
+                onClick={handleToggleCanvasDrag}
+                aria-label={canvasDragEnabled ? canvasDragDisableLabel : canvasDragEnableLabel}
+                title={canvasDragEnabled ? canvasDragDisableLabel : canvasDragEnableLabel}
+                aria-pressed={canvasDragEnabled}
+                className={canvasDragEnabled ? 'loop-drag-active-btn' : undefined}
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ fill: 'none' }}>
+                  <path
+                    d="M18 11V6a2 2 0 0 0-4 0v4M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </ControlButton>
+            </Controls>
+            {toastMessage && (
+              <Panel position="bottom-center" className="pointer-events-none">
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="loop-graph-toast inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-medium backdrop-blur-md"
+                  style={{
+                    borderColor: canvasDragEnabled ? 'var(--border-hud)' : 'var(--border-strong)',
+                    backgroundColor: 'var(--floating-bg)',
+                    color: canvasDragEnabled ? 'var(--accent-primary)' : 'var(--text-primary)',
+                    boxShadow: '0 8px 20px rgba(0, 0, 0, 0.24)',
+                  }}
+                >
+                  <span
+                    className="inline-block h-1.5 w-1.5 rounded-full"
+                    style={{
+                      backgroundColor: canvasDragEnabled
+                        ? 'var(--accent-primary)'
+                        : 'var(--text-muted)',
+                    }}
+                  />
+                  {toastMessage}
+                </div>
+              </Panel>
+            )}
           </ReactFlow>
         </div>
       </div>
