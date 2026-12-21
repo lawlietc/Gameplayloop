@@ -15,6 +15,9 @@ AGENTS.md
 CLAUDE.md
 GEMINI.md
 CODEX.md
+CODEBUDDY.md
+WORKBUDDY.md
+TRAE.md
 CONTEXT.md
 CONTEXT-MAP.md
 docs/agents/
@@ -25,12 +28,16 @@ _agent/
 .claude/
 .gemini/
 .codex/
+.codebuddy/
+.workbuddy/
+.trae/
 .cursor/
 .cursorrules
 .cursorignore
 .windsurf/
 .windsurfrules
 .clinerules
+.traeignore
 .roo/
 .kilocode/
 .aider*
