@@ -1,5 +1,7 @@
 # GameplayLoops
 
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
 **中文** | [English](#english)
 
 > 在线预览：[https://lawlietc.github.io/Gameplayloop/](https://lawlietc.github.io/Gameplayloop/)
@@ -64,7 +66,7 @@ content/games/<game-id>/
 
 ## 许可协议与商业授权
 
-- **站点代码与脚本**（`src/`、`scripts/`、`schemas/`）：采用 **AGPL-3.0** 协议（见 [LICENSE](./LICENSE)）。
+- **站点代码与脚本**（`src/`、`scripts/`、`schemas/`）：采用 **AGPL-3.0** 协议（见 [LICENSE-AGPL-3.0.txt](./LICENSE-AGPL-3.0.txt)）。
 - **游戏循环拆解内容与原创笔记**（`content/games/`）：采用 **CC BY-NC-SA 4.0** 协议（署名-非商业性使用-相同方式共享），详细使用边界与商业授权说明见 [CONTENT-LICENSE.md](./CONTENT-LICENSE.md)。
 - 欢迎游戏策划、产品经理与开发者在个人学习与日常团队研发中免费查阅参考；如需用于付费课程、商业产品/SaaS、商用数据集或商业竞品站，请联系维护者获取书面商业授权。
 
@@ -100,5 +102,5 @@ pnpm build              # Static production build
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for both non-Git Issue form submissions and Pull Request guidelines.
 
-- **Code** (`src/`, `scripts/`, `schemas/`): **GNU AGPL-3.0** ([LICENSE](./LICENSE)).
+- **Code** (`src/`, `scripts/`, `schemas/`): **GNU AGPL-3.0** ([LICENSE-AGPL-3.0.txt](./LICENSE-AGPL-3.0.txt)).
 - **Content** (`content/games/`): **CC BY-NC-SA 4.0** ([CONTENT-LICENSE.md](./CONTENT-LICENSE.md)). Free for personal study, non-profit sharing with attribution, and daily reference by game teams; commercial redistribution, paid products/courses, or commercial licensing requires prior written authorization.

@@ -8,7 +8,7 @@
 
 本仓库采用**代码与内容分离授权**模式：
 
-1. **站点源码、布局引擎与工具脚本**（`src/`、`scripts/`、`schemas/` 等）：采用 **GNU Affero General Public License v3.0（AGPL-3.0）** 开源协议，完整条款见 [LICENSE](./LICENSE)。
+1. **站点源码、布局引擎与工具脚本**（`src/`、`scripts/`、`schemas/` 等）：采用 **GNU Affero General Public License v3.0（AGPL-3.0）** 开源协议，完整条款见 [LICENSE-AGPL-3.0.txt](./LICENSE-AGPL-3.0.txt)。
    - 如需在闭源商业产品或在线服务中使用本项目代码而不公开衍生源码，请联系维护者获取商业授权。
 2. **游戏循环拆解内容与原创笔记**（`content/games/` 下的 `data.json`、`locales/*.json`、`notes.*.md` 及原创示意图）：采用 **知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议（CC BY-NC-SA 4.0）**，完整条款见 [https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)。
 
@@ -42,7 +42,7 @@
 
 This repository separates **source code** and **curated content** licensing:
 
-1. **Website Source Code, Loop Engine & Tooling** (`src/`, `scripts/`, `schemas/`, etc.): Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](./LICENSE) for the full text.
+1. **Website Source Code, Loop Engine & Tooling** (`src/`, `scripts/`, `schemas/`, etc.): Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE-AGPL-3.0.txt](./LICENSE-AGPL-3.0.txt) for the full text.
    - If you wish to use or host modified versions of this codebase in a proprietary commercial service without releasing source code under AGPL-3.0, please contact the maintainer for a commercial license.
 2. **Game Loop Breakdowns & Original Notes** (`content/games/**`, including `data.json`, `locales/*.json`, `notes.*.md`, and original visuals): Licensed under **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**. Full text: [https://creativecommons.org/licenses/by-nc-sa/4.0/](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
