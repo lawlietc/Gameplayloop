@@ -126,7 +126,7 @@ describe('bilingual content loader & filter seam', () => {
 
     // Collect catalog facets including descending unique release years
     const facets = collectCatalogFacets(zhGames);
-    expect(facets.years).toEqual([2022, 2018, 1998]);
+    expect(facets.years).toEqual([2025, 2022, 2018, 1998]);
     expect('monetization' in facets).toBe(false);
 
     // Search English title and English summary while viewing zh catalog
