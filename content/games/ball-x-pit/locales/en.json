@@ -30,7 +30,7 @@
         },
         "stage_boss": {
           "label": "Beat Stage Boss & Endless",
-          "detail": "Defeat the multi-phase stage boss and clear the pit with the required number of characters (spending gears) to unlock the next biome; after clearing the main game, accept the boss prompt to continue deeper in Endless Mode."
+          "detail": "Defeat the multi-phase stage boss and clear the pit with the required number of characters (spending gears) to unlock the next biome; once Adventurer's Guild (blueprint from Snowy×Shores) is built, pick Continue Expedition to enter Endless Mode."
         }
       },
       "edges": {
@@ -44,31 +44,43 @@
       }
     },
     "signature": {
-      "title": "Active Catch & Ricochet Chain Engine",
-      "focusSummary": "Zooms into pit combat, where early ball-catching, bank-shot angle reading, and bottom-line defense convert risky positioning into faster fire rates and cascading ball synergies.",
+      "title": "Fission, Fusion & Evolution Engine",
+      "focusSummary": "Zooms into the Fusion Reactor: balancing tight slots and build purity against two opposite synthesis lifecycles—Evolutions reset to Level 1 to keep scaling, while Fusions free a slot permanently as a locked end-state.",
       "nodes": {
-        "aim_ricochet": {
-          "label": "Read Gaps & Bank Angles",
-          "detail": "Scan advancing enemy columns, lane gaps, and wall geometry to choose multi-bounce bank-shot lines, then keep reading the board as formations shift and new projectiles fill the pit."
+        "prep_slots_purity": {
+          "label": "Manage Slots & Build Purity",
+          "detail": "Juggle tight slots (base 4+4, up to 5+5, or hero-altered) around spreader-plus-payload pairings like Flicker, Sun, or Maggot with Black Hole or Berserk, while guarding against draft dilution via Banish or manual level-ups."
         },
-        "launch_catch_recycle": {
-          "label": "Fire & Catch Returning Balls",
-          "detail": "Unleash equipped balls and step into their return path to catch and relaunch them early, trading safe spacing for a faster firing cadence; balls that finish their return reload on their own at the bottom."
+        "time_reactor_pickup": {
+          "label": "Time Fusion Reactor Pickup",
+          "detail": "Waves and mid-stage mini-bosses drop Fusion Reactors opening a live build snapshot. Experienced players intentionally delay pickups until fresh Level 1 Evolutions exist so Fission upgrades are not wasted as Gold."
         },
-        "trigger_ball_synergies": {
-          "label": "Detonate Ball Cascades",
-          "detail": "Rapid hits and catches spawn Baby Balls, status effects, and evolved beams across the pit, while Magnet passives widen pickup range so dropped XP gems are hoovered up during the chaos."
+        "commit_branch": {
+          "label": "Pick Fission, Fuse or Evolve",
+          "detail": "Choose one branch: Fission randomly upgrades balls or passives (Gold if maxed); Fusion merges two unfused Level 3 balls without a recipe; recipe-matching pairs must Evolve instead of fusing."
         },
-        "dodge_advancing_horde": {
-          "label": "Dodge Shots, Guard Bottom Line",
-          "detail": "Weave through enemy projectile patterns and delete frontline blockers before the wave crosses the bottom line, which causes direct damage; mid-stage mini-bosses and multi-phase bosses intensify the pressure with denser shots."
+        "evolve_reset": {
+          "label": "Evolve & Reset to Level 1",
+          "detail": "Combine exact recipe pieces into a new mechanic ball reset to Level 1, keeping the scaling cycle alive—ready to re-level toward 3 and feed later multi-step Evolutions or end-game Fusions."
+        },
+        "fuse_lock_slot": {
+          "label": "Fuse & Lock Slot End-State",
+          "detail": "Permanently weld two unfused Level 3 base or evolved balls into one slot, freeing space for new drafts. Pair order changes visuals only, and the hybrid can no longer level, evolve, or re-fuse."
+        },
+        "risk_trap_stall": {
+          "label": "Merge Traps & Recipe Stalls",
+          "detail": "Prematurely fusing base balls locks weak dead-end slots; mismatched triggers or negative-synergy pairings dilute output, while multi-part recipes like Nosferatu or four-piece passives can stall runs."
         }
       },
       "edges": {
-        "aim-launch": "Commit shot angle",
-        "launch-synergy": "Rapid hits spawn chains",
-        "synergy-dodge": "Burst clears breathing room",
-        "dodge-aim": "Reposition for next bank"
+        "prep-reactor": "Stage Lv3 pieces",
+        "reactor-commit": "Open reactor menu",
+        "commit-evolve": "Recipe resets Lv1",
+        "commit-fuse": "Lock hybrid, free slot",
+        "commit-risk": "Dead-end or RNG",
+        "evolve-prep": "Re-level for next tier",
+        "fuse-prep": "Fill freed slot",
+        "risk-prep": "Play safe or reset"
       }
     },
     "meta": {

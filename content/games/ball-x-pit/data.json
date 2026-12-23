@@ -48,18 +48,24 @@
       ]
     },
     "signature": {
-      "zoomFrom": "pit_combat",
+      "zoomFrom": "fission_fusion_evolve",
       "nodes": [
-        { "id": "aim_ricochet", "type": "decision" },
-        { "id": "launch_catch_recycle", "type": "action" },
-        { "id": "trigger_ball_synergies", "type": "reward" },
-        { "id": "dodge_advancing_horde", "type": "challenge" }
+        { "id": "prep_slots_purity", "type": "decision" },
+        { "id": "time_reactor_pickup", "type": "trigger" },
+        { "id": "commit_branch", "type": "action" },
+        { "id": "evolve_reset", "type": "progression" },
+        { "id": "fuse_lock_slot", "type": "reward" },
+        { "id": "risk_trap_stall", "type": "challenge" }
       ],
       "edges": [
-        { "id": "aim-launch", "source": "aim_ricochet", "target": "launch_catch_recycle", "type": "flow" },
-        { "id": "launch-synergy", "source": "launch_catch_recycle", "target": "trigger_ball_synergies", "type": "feedback" },
-        { "id": "synergy-dodge", "source": "trigger_ball_synergies", "target": "dodge_advancing_horde", "type": "flow" },
-        { "id": "dodge-aim", "source": "dodge_advancing_horde", "target": "aim_ricochet", "type": "flow" }
+        { "id": "prep-reactor", "source": "prep_slots_purity", "target": "time_reactor_pickup", "type": "flow" },
+        { "id": "reactor-commit", "source": "time_reactor_pickup", "target": "commit_branch", "type": "flow" },
+        { "id": "commit-evolve", "source": "commit_branch", "target": "evolve_reset", "type": "feedback" },
+        { "id": "commit-fuse", "source": "commit_branch", "target": "fuse_lock_slot", "type": "flow" },
+        { "id": "commit-risk", "source": "commit_branch", "target": "risk_trap_stall", "type": "risk" },
+        { "id": "evolve-prep", "source": "evolve_reset", "target": "prep_slots_purity", "type": "feedback" },
+        { "id": "fuse-prep", "source": "fuse_lock_slot", "target": "prep_slots_purity", "type": "feedback" },
+        { "id": "risk-prep", "source": "risk_trap_stall", "target": "prep_slots_purity", "type": "risk" }
       ]
     },
     "meta": {
@@ -109,5 +115,5 @@
       "type": "video"
     }
   ],
-  "updatedAt": "2026-12-23"
+  "updatedAt": "2026-12-24"
 }
