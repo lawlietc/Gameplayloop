@@ -1,0 +1,102 @@
+{
+  "title": "BALL x PIT",
+  "summary": "A fast brick-breaking roguelite that folds limited-slot ball fusion, active catch-and-relaunch combat, and optional duo-hunter runs into a physics-driven town-building meta—where even harvest shots and background work reuse the same bounce logic.",
+  "tags": {
+    "brick-breaker": "Brick Breaker",
+    "ball-fusion": "Ball Fusion",
+    "pinball-harvest": "Pinball Harvest",
+    "base-building": "Base Building",
+    "multi-character": "Multi-Character"
+  },
+  "loops": {
+    "core": {
+      "title": "Core Loop",
+      "nodes": {
+        "select_stage_hero": {
+          "label": "Pick Pit, Hero & Duo",
+          "detail": "Choose an unlocked pit biome and hunter—or a paired duo once the Matchmaker is built—weighing starter balls, firing rules, and movement quirks against the character roster and gears needed to clear deeper tiers."
+        },
+        "pit_combat": {
+          "label": "Clear Ricochet Pit Combat",
+          "detail": "Move freely inside the pit and bank balls off side walls into advancing columns, while actively stepping into returning balls to catch and relaunch them early; dodge enemy shots and clear threats before they cross the bottom line."
+        },
+        "draft_ball_passive": {
+          "label": "Draft Balls & Passives",
+          "detail": "Collect XP gems to level up and draft one of three balls or passives (expanded by buildings); waves and mid-stage mini-bosses drop Fusion Reactors, while foes and bosses randomly drop Blueprints."
+        },
+        "fission_fusion_evolve": {
+          "label": "Fission, Fuse & Evolve",
+          "detail": "Spend Fusion Reactors to level up balls or passives (Fission, or Gold when maxed), merge any two unfused Level 3 balls—base or evolved—to free a slot (Fusion), or trigger recipe Evolutions when eligible; pairs with a recipe must evolve instead of fusing."
+        },
+        "stage_boss": {
+          "label": "Beat Stage Boss & Endless",
+          "detail": "Defeat the multi-phase stage boss and clear the pit with the required number of characters (spending gears) to unlock the next biome; after clearing the main game, accept the boss prompt to continue deeper in Endless Mode."
+        }
+      },
+      "edges": {
+        "hero-combat": "Enter chosen pit",
+        "combat-draft": "Level up & collect drops",
+        "draft-evolve": "Feed reactor",
+        "evolve-combat": "Free slots, spike output",
+        "combat-boss": "Reach stage boss",
+        "boss-hero": "Unlock next pit tier",
+        "combat-wipe": "Fall and bank spoils"
+      }
+    },
+    "signature": {
+      "title": "Active Catch & Ricochet Chain Engine",
+      "focusSummary": "Zooms into pit combat, where early ball-catching, bank-shot angle reading, and bottom-line defense convert risky positioning into faster fire rates and cascading ball synergies.",
+      "nodes": {
+        "aim_ricochet": {
+          "label": "Read Gaps & Bank Angles",
+          "detail": "Scan advancing enemy columns, lane gaps, and wall geometry to choose multi-bounce bank-shot lines, then keep reading the board as formations shift and new projectiles fill the pit."
+        },
+        "launch_catch_recycle": {
+          "label": "Fire & Catch Returning Balls",
+          "detail": "Unleash equipped balls and step into their return path to catch and relaunch them early, trading safe spacing for a faster firing cadence; balls that finish their return reload on their own at the bottom."
+        },
+        "trigger_ball_synergies": {
+          "label": "Detonate Ball Cascades",
+          "detail": "Rapid hits and catches spawn Baby Balls, status effects, and evolved beams across the pit, while Magnet passives widen pickup range so dropped XP gems are hoovered up during the chaos."
+        },
+        "dodge_advancing_horde": {
+          "label": "Dodge Shots, Guard Bottom Line",
+          "detail": "Weave through enemy projectile patterns and delete frontline blockers before the wave crosses the bottom line, which causes direct damage; mid-stage mini-bosses and multi-phase bosses intensify the pressure with denser shots."
+        }
+      },
+      "edges": {
+        "aim-launch": "Commit shot angle",
+        "launch-synergy": "Rapid hits spawn chains",
+        "synergy-dodge": "Burst clears breathing room",
+        "dodge-aim": "Reposition for next bank"
+      }
+    },
+    "meta": {
+      "title": "New Ballbylon Rebuild & Pinball Harvest",
+      "nodes": {
+        "haul_pit_spoils": {
+          "label": "Bank Spoils & Blueprints",
+          "detail": "Return to the surface with Gold, Wood, Stone, Wheat, and any Blueprints dropped during the run—even after a wipe—so every descent feeds the next town build-out."
+        },
+        "layout_new_ballbylon": {
+          "label": "Plan New Ballbylon Grid",
+          "detail": "Arrange farms, mines, production plots, and hero housing on a constrained town grid, balancing adjacency bonuses against the bounce lanes workers will travel so each harvest touches more buildings."
+        },
+        "harvest_bounce": {
+          "label": "Launch Harvest & Background Aid",
+          "detail": "Pick a direction to send a line of workers bouncing through town for resources and build progress; later, the War Room sends one hero on timed background runs, while Worker's Guild banks up to 24 hours of slower offline yields."
+        },
+        "unlock_heroes_buffs": {
+          "label": "Unlock Heroes & Permanent Buffs",
+          "detail": "Finish buildings to recruit rule-bending hunters, expand slots, and unlock utilities like the Matchmaker's duo runs; combine permanent buffs with character level-ups to push harder pit tiers."
+        }
+      },
+      "edges": {
+        "spoils-layout": "Spend spoils on blueprints",
+        "layout-harvest": "Start a Harvest shot",
+        "harvest-unlock": "Finish builds, unlock perks",
+        "unlock-spoils": "Stronger roster, richer spoils"
+      }
+    }
+  }
+}

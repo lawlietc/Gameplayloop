@@ -1,0 +1,113 @@
+{
+  "id": "ball-x-pit",
+  "defaultLocale": "zh",
+  "releaseYear": 2025,
+  "curationTrack": "latest",
+  "genres": ["Action", "Roguelite", "Shooter", "Simulation"],
+  "platforms": ["PC", "Console", "Mobile"],
+  "releasePlatforms": [
+    "PC",
+    "macOS",
+    "Nintendo Switch",
+    "Nintendo Switch 2",
+    "PS5",
+    "Xbox Series X|S",
+    "iOS",
+    "Android"
+  ],
+  "monetization": ["Buy-to-Play", "IAP"],
+  "tags": [
+    "brick-breaker",
+    "ball-fusion",
+    "pinball-harvest",
+    "base-building",
+    "multi-character"
+  ],
+  "coreDrivers": ["synergy", "mastery", "progression", "variable-reward", "risk-reward"],
+  "authorship": "ai",
+  "verification": "unverified",
+  "playUrl": "https://store.steampowered.com/app/2062430/BALL_x_PIT/",
+  "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2062430/b6cabe1940c55119820eee4ed2d0b604bd5b3af4/library_600x900_2x.jpg?t=1794503272",
+  "loops": {
+    "core": {
+      "nodes": [
+        { "id": "select_stage_hero", "type": "decision" },
+        { "id": "pit_combat", "type": "action" },
+        { "id": "draft_ball_passive", "type": "reward" },
+        { "id": "fission_fusion_evolve", "type": "progression" },
+        { "id": "stage_boss", "type": "challenge" }
+      ],
+      "edges": [
+        { "id": "hero-combat", "source": "select_stage_hero", "target": "pit_combat", "type": "flow" },
+        { "id": "combat-draft", "source": "pit_combat", "target": "draft_ball_passive", "type": "flow" },
+        { "id": "draft-evolve", "source": "draft_ball_passive", "target": "fission_fusion_evolve", "type": "feedback" },
+        { "id": "evolve-combat", "source": "fission_fusion_evolve", "target": "pit_combat", "type": "feedback" },
+        { "id": "combat-boss", "source": "pit_combat", "target": "stage_boss", "type": "flow" },
+        { "id": "boss-hero", "source": "stage_boss", "target": "select_stage_hero", "type": "feedback" },
+        { "id": "combat-wipe", "source": "pit_combat", "target": "select_stage_hero", "type": "risk" }
+      ]
+    },
+    "signature": {
+      "zoomFrom": "pit_combat",
+      "nodes": [
+        { "id": "aim_ricochet", "type": "decision" },
+        { "id": "launch_catch_recycle", "type": "action" },
+        { "id": "trigger_ball_synergies", "type": "reward" },
+        { "id": "dodge_advancing_horde", "type": "challenge" }
+      ],
+      "edges": [
+        { "id": "aim-launch", "source": "aim_ricochet", "target": "launch_catch_recycle", "type": "flow" },
+        { "id": "launch-synergy", "source": "launch_catch_recycle", "target": "trigger_ball_synergies", "type": "feedback" },
+        { "id": "synergy-dodge", "source": "trigger_ball_synergies", "target": "dodge_advancing_horde", "type": "flow" },
+        { "id": "dodge-aim", "source": "dodge_advancing_horde", "target": "aim_ricochet", "type": "flow" }
+      ]
+    },
+    "meta": {
+      "nodes": [
+        { "id": "haul_pit_spoils", "type": "reward" },
+        { "id": "layout_new_ballbylon", "type": "decision" },
+        { "id": "harvest_bounce", "type": "action" },
+        { "id": "unlock_heroes_buffs", "type": "progression" }
+      ],
+      "edges": [
+        { "id": "spoils-layout", "source": "haul_pit_spoils", "target": "layout_new_ballbylon", "type": "flow" },
+        { "id": "layout-harvest", "source": "layout_new_ballbylon", "target": "harvest_bounce", "type": "flow" },
+        { "id": "harvest-unlock", "source": "harvest_bounce", "target": "unlock_heroes_buffs", "type": "feedback" },
+        { "id": "unlock-spoils", "source": "unlock_heroes_buffs", "target": "haul_pit_spoils", "type": "feedback" }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "title": "BALL x PIT on Steam",
+      "url": "https://store.steampowered.com/app/2062430/BALL_x_PIT/",
+      "type": "official"
+    },
+    {
+      "title": "BALL x PIT is getting three new content updates in 2026! (Steam News)",
+      "url": "https://store.steampowered.com/news/app/2062430/view/524235040246203073",
+      "type": "official"
+    },
+    {
+      "title": "BALL x PIT The Naturalist Update is Here (Devolver Digital)",
+      "url": "https://www.devolverdigital.com/propaganda/ball-x-pit-the-naturalist-update-is-here",
+      "type": "official"
+    },
+    {
+      "title": "Fusion Reactor — BALL x PIT Wiki (wiki.gg)",
+      "url": "https://ballxpit.wiki.gg/wiki/Fusion_Reactor",
+      "type": "wiki"
+    },
+    {
+      "title": "【狗蛋的游戏评测】球比伦战记—燃尽正反馈 (Bilibili / Tdogegg)",
+      "url": "https://www.bilibili.com/video/BV1XSy6BjEdr/",
+      "type": "video"
+    },
+    {
+      "title": "可能是今年最爽肉鸽！球比伦战记最全入坑指南【全图鉴】 (Bilibili / 独立游戏蜥蜴君)",
+      "url": "https://www.bilibili.com/video/BV1M44yzoELL/",
+      "type": "video"
+    }
+  ],
+  "updatedAt": "2026-12-23"
+}
