@@ -6,18 +6,82 @@ const enHref = withBase('en/');
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="refresh" content={`0;url=${zhHref}`} />
-    <link rel="canonical" href={zhHref} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GamePlay Loop</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        padding: 3rem;
+        color: #eef2f7;
+        background: #0a0d12;
+      }
+      a {
+        color: #38bdf8;
+      }
+      @media (prefers-color-scheme: light) {
+        body {
+          color: #0f172a;
+          background: #f4f6f9;
+        }
+        a {
+          color: #0284c7;
+        }
+      }
+    </style>
+    <script is:inline define:vars={{ zhHref, enHref }}>
+      (function () {
+        var pref = 'auto';
+        try {
+          var saved = localStorage.getItem('gameloop-locale');
+          if (saved === 'en' || saved === 'zh' || saved === 'auto') {
+            pref = saved;
+          }
+        } catch (e) {}
+
+        var resolved = pref;
+        if (resolved === 'auto') {
+          var langs = [];
+          try {
+            if (navigator.languages && navigator.languages.length) {
+              langs = navigator.languages;
+            } else if (navigator.language) {
+              langs = [navigator.language];
+            }
+          } catch (e) {}
+          resolved = 'en';
+          for (var i = 0; i < langs.length; i++) {
+            var tag = String(langs[i] || '').trim().toLowerCase();
+            if (!tag) continue;
+            if (tag === 'zh' || tag.indexOf('zh-') === 0) {
+              resolved = 'zh';
+              break;
+            }
+            if (tag === 'en' || tag.indexOf('en-') === 0) {
+              resolved = 'en';
+              break;
+            }
+          }
+        }
+
+        var target = resolved === 'zh' ? zhHref : enHref;
+        window.location.replace(
+          target + (window.location.search || '') + (window.location.hash || ''),
+        );
+      })();
+    </script>
+    <noscript>
+      <meta http-equiv="refresh" content={`0;url=${zhHref}`} />
+    </noscript>
+    <link rel="canonical" href={zhHref} />
   </head>
-  <body style="font-family: sans-serif; padding: 3rem; color: #eef2f7; background: #0a0d12;">
+  <body>
     <p>Redirecting to GamePlay Loop...</p>
     <p>
-      <a href={zhHref} style="color: #38bdf8;">中文版</a> /{' '}
-      <a href={enHref} style="color: #38bdf8;">English</a>
+      <a href={enHref} lang="en">English</a> /{' '}
+      <a href={zhHref} lang="zh-CN">简体中文</a>
     </p>
   </body>
 </html>

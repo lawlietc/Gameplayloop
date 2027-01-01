@@ -34,6 +34,76 @@
   --floating-bg: rgba(18, 22, 31, 0.84);
   --poster-stage-bg: #0e121a;
 
+  /* Gold-foil catalog card (Pokemon / Yu-Gi-Oh holo treatment) */
+  --card-foil-frame: linear-gradient(
+    148deg,
+    #5f4410 0%,
+    #f0d585 12%,
+    #b07f24 26%,
+    #fff3c6 42%,
+    #a3761f 58%,
+    #f6e0a0 74%,
+    #fff6d4 86%,
+    #5f4410 100%
+  );
+  --card-foil-shadow:
+    0 0 0 1px rgba(255, 238, 186, 0.16), 0 10px 22px rgba(0, 0, 0, 0.42),
+    0 0 18px rgba(245, 185, 66, 0.1);
+  --card-foil-shadow-hover:
+    0 0 0 1px rgba(255, 244, 205, 0.4), 0 18px 34px rgba(0, 0, 0, 0.5),
+    0 0 38px rgba(245, 185, 66, 0.34);
+  --card-body-bg: radial-gradient(120% 72% at 50% 0%, rgba(245, 185, 66, 0.1), transparent 62%), #12161f;
+  --card-blur-scrim: linear-gradient(
+    180deg,
+    rgba(9, 12, 18, 0) 0%,
+    rgba(9, 12, 18, 0.08) 40%,
+    rgba(9, 12, 18, 0.24) 68%,
+    rgba(9, 12, 18, 0.42) 86%,
+    rgba(9, 12, 18, 0.58) 100%
+  );
+  --card-hairline: rgba(245, 185, 66, 0.26);
+  --card-hairline-strong: rgba(245, 185, 66, 0.55);
+  --card-corner: rgba(255, 233, 168, 0.62);
+  --card-title-gradient: linear-gradient(
+    180deg,
+    #fffdf0 0%,
+    #f8e7b0 26%,
+    #d6a743 47%,
+    #8b6219 52%,
+    #ecc873 68%,
+    #fff4c9 88%,
+    #fffdf0 100%
+  );
+  --card-title-gradient-hover: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #fff2c4 26%,
+    #e9bf5b 47%,
+    #a3761f 52%,
+    #f7dc92 68%,
+    #fff8dd 88%,
+    #ffffff 100%
+  );
+  --card-emboss-shadow: rgba(0, 0, 0, 0.85);
+  --card-emboss-highlight: rgba(255, 247, 214, 0.22);
+  --card-nameplate-border: rgba(245, 185, 66, 0.55);
+  --card-nameplate-inner: rgba(255, 238, 186, 0.14);
+  --card-art-border: rgba(255, 233, 168, 0.55);
+  --card-glare-tint: rgba(255, 238, 178, 0.26);
+  --card-tier-badge-bg: rgba(28, 21, 8, 0.78);
+  --card-tier-badge-border: rgba(245, 185, 66, 0.75);
+  --card-tier-badge-text: #fde088;
+  --card-serial-text: #f2d99b;
+  --card-typelist-text: #d8b565;
+  --card-typelist-text-hover: #fff3c6;
+  --card-seal-bg: linear-gradient(180deg, #3a2a10 0%, #120d05 100%);
+  --card-seal-border: rgba(245, 185, 66, 0.7);
+  --card-seal-text: #ffe9ae;
+  --card-seal-text-shadow: rgba(0, 0, 0, 0.75);
+  --card-seal-glow: rgba(245, 185, 66, 0.4);
+  --card-sheen-opacity: 0.24;
+  --card-sheen-opacity-hover: 0.6;
+
   /* Home Hero background image transform & opacity controls */
   --hero-bg-width: 840px;
   --hero-bg-offset-x: 126px;
@@ -166,6 +236,7 @@
   --card-shadow-hover: 0 14px 30px rgba(15, 23, 42, 0.1);
   --popover-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
   --floating-bg: rgba(255, 255, 255, 0.88);
+
   --hero-bg-opacity: 0.65;
 
   --badge-draft-bg: #fef7e0;
@@ -433,6 +504,97 @@ body {
   animation: orbitSpin 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
 
+/* Header theme & language dropdown menus */
+.header-menu-trigger {
+  border-color: var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.header-menu-trigger:hover,
+.header-menu[data-open="true"] .header-menu-trigger {
+  border-color: var(--border-strong);
+  background-color: var(--bg-elevated);
+}
+
+.header-menu-chevron {
+  transition: transform 160ms ease;
+}
+
+.header-menu[data-open="true"] .header-menu-chevron {
+  transform: rotate(180deg);
+}
+
+.header-menu-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 50;
+  padding-top: 6px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease,
+    visibility 140ms ease;
+}
+
+.header-menu[data-open="true"] .header-menu-dropdown {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.header-menu-panel {
+  min-width: 140px;
+  border-color: var(--border-strong);
+  background-color: var(--bg-elevated);
+  box-shadow: var(--popover-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.header-menu-item {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.header-menu-item:hover,
+.header-menu-item:focus-visible {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.header-menu-item[aria-checked="true"] {
+  background-color: var(--accent-primary-soft);
+  color: var(--accent-primary);
+}
+
+.header-menu-check {
+  opacity: 0;
+  color: var(--accent-primary);
+}
+
+.header-menu-item[aria-checked="true"] .header-menu-check {
+  opacity: 1;
+}
+
+/* Sync theme trigger icon strictly from html[data-theme-pref] before paint */
+.theme-trigger-icon {
+  display: none;
+}
+
+html:not([data-theme-pref]) .theme-trigger-icon-auto,
+html[data-theme-pref="auto"] .theme-trigger-icon-auto,
+html[data-theme-pref="dark"] .theme-trigger-icon-dark,
+html[data-theme-pref="light"] .theme-trigger-icon-light {
+  display: block;
+}
+
 /* Detail page sticky TOC jump bar */
 .detail-toc-bar {
   top: calc(var(--site-header-height, 58px) + 6px);
@@ -600,7 +762,12 @@ body {
     var(--bg-surface);
 }
 
-/* Catalog vertical poster cards & unified blurred cover+loop stage */
+/* Pre-hydration guard: hide SSR foil cards until saved classic style applies */
+.card-style-pending .poster-card {
+  visibility: hidden;
+}
+
+/* Catalog vertical poster cards — classic mode (default, flat) */
 .poster-card {
   box-shadow: var(--card-shadow);
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
@@ -610,6 +777,628 @@ body {
   transform: translateY(-3px);
   border-color: var(--border-strong);
   box-shadow: var(--card-shadow-hover);
+}
+
+/* Gold-foil / holo trading-card mode */
+.poster-card.holo-card {
+  --glare-x: 50%;
+  --glare-y: 50%;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  padding: 2px;
+  background: var(--card-foil-frame);
+  box-shadow: var(--card-foil-shadow);
+  transform: perspective(1000px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition: transform 160ms ease-out, box-shadow 220ms ease;
+}
+
+.poster-card.holo-card:hover {
+  box-shadow: var(--card-foil-shadow-hover);
+  transform: perspective(1000px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y))
+    translateY(-4px);
+}
+
+/* Foil tone palettes — gold (3 loops, default), violet (2 loops), azure (1 loop) */
+.poster-card.holo-card[data-holo-tone='violet'] {
+  --card-foil-frame: linear-gradient(
+    148deg,
+    #2f1b5e 0%,
+    #b9a3ff 12%,
+    #6d4bc4 26%,
+    #efe7ff 42%,
+    #5b3aa8 58%,
+    #cbb8ff 74%,
+    #f7f2ff 86%,
+    #2f1b5e 100%
+  );
+  --card-foil-shadow:
+    0 0 0 1px rgba(220, 205, 255, 0.16), 0 10px 22px rgba(0, 0, 0, 0.42),
+    0 0 18px rgba(150, 110, 255, 0.14);
+  --card-foil-shadow-hover:
+    0 0 0 1px rgba(238, 228, 255, 0.4), 0 18px 34px rgba(0, 0, 0, 0.5),
+    0 0 38px rgba(160, 120, 255, 0.42);
+  --card-body-bg: radial-gradient(120% 72% at 50% 0%, rgba(160, 120, 255, 0.14), transparent 62%), #12101c;
+  --card-blur-scrim: linear-gradient(
+    180deg,
+    rgba(12, 9, 22, 0) 0%,
+    rgba(12, 9, 22, 0.08) 40%,
+    rgba(12, 9, 22, 0.24) 68%,
+    rgba(12, 9, 22, 0.42) 86%,
+    rgba(12, 9, 22, 0.58) 100%
+  );
+  --card-hairline: rgba(180, 150, 255, 0.28);
+  --card-hairline-strong: rgba(190, 160, 255, 0.58);
+  --card-corner: rgba(228, 214, 255, 0.66);
+  --card-title-gradient: linear-gradient(
+    180deg,
+    #fbf7ff 0%,
+    #e4d4ff 26%,
+    #b28dff 47%,
+    #6b44c7 52%,
+    #cdb2ff 68%,
+    #f3e9ff 88%,
+    #fbf7ff 100%
+  );
+  --card-title-gradient-hover: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f2e8ff 26%,
+    #c9a8ff 47%,
+    #7f55d8 52%,
+    #dcc4ff 68%,
+    #f8f2ff 88%,
+    #ffffff 100%
+  );
+  --card-emboss-highlight: rgba(240, 230, 255, 0.24);
+  --card-nameplate-border: rgba(180, 150, 255, 0.58);
+  --card-nameplate-inner: rgba(225, 210, 255, 0.16);
+  --card-art-border: rgba(228, 214, 255, 0.55);
+  --card-glare-tint: rgba(214, 190, 255, 0.28);
+  --card-serial-text: #e3d3ff;
+  --card-typelist-text: #c3a8ff;
+  --card-typelist-text-hover: #f2e8ff;
+  --card-seal-bg: linear-gradient(180deg, #33235c 0%, #110b20 100%);
+  --card-seal-border: rgba(178, 148, 255, 0.72);
+  --card-seal-text: #f0e6ff;
+  --card-seal-text-shadow: rgba(0, 0, 0, 0.75);
+  --card-seal-glow: rgba(160, 120, 255, 0.45);
+  --card-tier-badge-bg: rgba(22, 14, 38, 0.8);
+  --card-tier-badge-border: rgba(178, 148, 255, 0.75);
+  --card-tier-badge-text: #e5dcff;
+}
+
+.poster-card.holo-card[data-holo-tone='azure'] {
+  --card-foil-frame: linear-gradient(
+    148deg,
+    #143a5c 0%,
+    #a8dcff 12%,
+    #2f7fc4 26%,
+    #e8f6ff 42%,
+    #236393 58%,
+    #9ed3ff 74%,
+    #f2fbff 86%,
+    #143a5c 100%
+  );
+  --card-foil-shadow:
+    0 0 0 1px rgba(190, 228, 255, 0.16), 0 10px 22px rgba(0, 0, 0, 0.42),
+    0 0 18px rgba(70, 160, 240, 0.14);
+  --card-foil-shadow-hover:
+    0 0 0 1px rgba(215, 240, 255, 0.4), 0 18px 34px rgba(0, 0, 0, 0.5),
+    0 0 38px rgba(80, 170, 250, 0.42);
+  --card-body-bg: radial-gradient(120% 72% at 50% 0%, rgba(70, 160, 240, 0.12), transparent 62%), #0f1620;
+  --card-blur-scrim: linear-gradient(
+    180deg,
+    rgba(8, 13, 20, 0) 0%,
+    rgba(8, 13, 20, 0.08) 40%,
+    rgba(8, 13, 20, 0.24) 68%,
+    rgba(8, 13, 20, 0.42) 86%,
+    rgba(8, 13, 20, 0.58) 100%
+  );
+  --card-hairline: rgba(120, 190, 250, 0.28);
+  --card-hairline-strong: rgba(140, 200, 255, 0.58);
+  --card-corner: rgba(200, 232, 255, 0.66);
+  --card-title-gradient: linear-gradient(
+    180deg,
+    #f5fbff 0%,
+    #d3edff 26%,
+    #7cbcf2 47%,
+    #2c6da8 52%,
+    #a8d8ff 68%,
+    #e8f6ff 88%,
+    #f5fbff 100%
+  );
+  --card-title-gradient-hover: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #e3f4ff 26%,
+    #97cdf8 47%,
+    #3a7ebb 52%,
+    #bfe3ff 68%,
+    #f0faff 88%,
+    #ffffff 100%
+  );
+  --card-emboss-highlight: rgba(225, 244, 255, 0.22);
+  --card-nameplate-border: rgba(120, 190, 250, 0.58);
+  --card-nameplate-inner: rgba(205, 235, 255, 0.16);
+  --card-art-border: rgba(200, 232, 255, 0.55);
+  --card-glare-tint: rgba(190, 226, 255, 0.28);
+  --card-serial-text: #cfe9ff;
+  --card-typelist-text: #9cccf5;
+  --card-typelist-text-hover: #eaf6ff;
+  --card-seal-bg: linear-gradient(180deg, #1a3550 0%, #08121c 100%);
+  --card-seal-border: rgba(120, 190, 250, 0.72);
+  --card-seal-text: #e2f3ff;
+  --card-seal-text-shadow: rgba(0, 0, 0, 0.75);
+  --card-seal-glow: rgba(80, 170, 250, 0.45);
+  --card-tier-badge-bg: rgba(8, 20, 34, 0.8);
+  --card-tier-badge-border: rgba(96, 190, 255, 0.75);
+  --card-tier-badge-text: #cdeaff;
+}
+
+
+.holo-card-body {
+  background: var(--card-body-bg);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 244, 205, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Foil artwork stage — wider matte around an uncropped 2:3 cover;
+   stays transparent so the single blurred-cover backdrop runs unbroken
+   from artwork matte through loop strip and nameplate. */
+:root {
+  --holo-art-pad-top: 30px;
+  --holo-art-pad-right: 16px;
+  --holo-art-pad-bottom: 10px;
+  --holo-art-pad-left: 16px;
+  --holo-art-scale: 1;
+  --holo-tier-top: 7px;
+  /* 桌面端与经典模式一致：一行 5 张（内容区 max-w-6xl，左右各 24px，gap 16px） */
+  --holo-card-w: calc((min(100vw, 1152px) - 113px) / 5);
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --holo-card-w: 220px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --holo-card-w: 180px;
+  }
+}
+
+@media (max-width: 639px) {
+  :root {
+    --holo-card-w: 150px;
+  }
+}
+
+.holo-card-grid {
+  grid-template-columns: repeat(auto-fill, min(var(--holo-card-w, 264px), 100%));
+  justify-content: center;
+}
+
+.holo-card-stage {
+  background: transparent;
+  height: auto;
+  padding: var(--holo-art-pad-top, 30px) var(--holo-art-pad-right, 16px)
+    var(--holo-art-pad-bottom, 10px) var(--holo-art-pad-left, 16px);
+}
+
+/* Optional fixed-height mode from the dev tuner */
+[data-holo-fixed-h] .holo-card-stage {
+  height: var(--holo-stage-h, auto);
+}
+[data-holo-fixed-h] .holo-card-art {
+  width: auto;
+  height: calc(100% * var(--holo-art-scale, 1));
+  max-width: 100%;
+  max-height: none;
+}
+
+.poster-card.holo-card:hover .holo-card-art {
+  transform: scale(var(--holo-hover-scale, 1.22));
+}
+
+.holo-card-art {
+  width: calc(100% * var(--holo-art-scale, 1));
+  height: auto;
+  max-width: none;
+  max-height: none;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow:
+    0 0 0 1px var(--card-art-border),
+    0 0 0 2px rgba(0, 0, 0, 0.35);
+}
+
+/* Loop-tier badge pinned to the card's top-left matte */
+.holo-card-tier {
+  position: absolute;
+  top: var(--holo-tier-top, 7px);
+  left: 50%;
+  z-index: 20;
+  transform: translateX(-50%);
+}
+
+[data-holo-tier-pos='top-left'] .holo-card-tier {
+  left: 6px;
+  transform: none;
+}
+
+[data-holo-tier-pos='top-right'] .holo-card-tier {
+  right: 6px;
+  left: auto;
+  transform: none;
+}
+
+[data-holo-tier-pos='bottom-left'] .holo-card-tier,
+[data-holo-tier-pos='bottom-center'] .holo-card-tier,
+[data-holo-tier-pos='bottom-right'] .holo-card-tier {
+  top: auto;
+  bottom: 4px;
+}
+
+[data-holo-tier-pos='bottom-left'] .holo-card-tier {
+  left: 6px;
+  transform: none;
+}
+
+[data-holo-tier-pos='bottom-center'] .holo-card-tier {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+[data-holo-tier-pos='bottom-right'] .holo-card-tier {
+  right: 6px;
+  left: auto;
+  transform: none;
+}
+
+.holo-card .poster-tier-badge {
+  padding: 1px 6px;
+  font-size: 8.5px;
+  line-height: 1.25;
+}
+
+.poster-card.holo-card .poster-tier-badge {
+  background-color: var(--card-tier-badge-bg);
+  border-color: var(--card-tier-badge-border);
+  color: var(--card-tier-badge-text);
+}
+
+/* Foil footer: inset engraved nameplate holding title, year, type line, seal */
+.holo-card-text {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 3px 3px 4px;
+  background: transparent;
+  border-top: 0;
+  box-shadow: none;
+}
+
+.holo-card-nameplate {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 6px 8px 7px;
+  border-radius: 8px;
+  border: 1px solid var(--card-nameplate-border);
+  background: transparent;
+  box-shadow:
+    inset 0 0 0 1px var(--card-nameplate-inner),
+    inset 0 1px 0 rgba(255, 250, 225, 0.14),
+    0 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Second inner gold line completes the engraved double frame */
+.holo-card-nameplate::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 5px;
+  border: 1px solid var(--card-nameplate-inner);
+  pointer-events: none;
+}
+
+/* Single continuous cover blur spanning artwork, loop strip and caption */
+.holo-card-blur {
+  position: absolute;
+  inset: -40px;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--card-cover, none);
+  background-size: cover;
+  background-position: center;
+  filter: blur(34px) saturate(1.9);
+  opacity: 0.95;
+}
+
+/* Bottom-weighted scrim: strip stays airy, caption stays readable */
+.holo-card-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--card-blur-scrim);
+}
+
+/* Stamped metal title — multi-band gold gradient + embossed edges */
+.holo-card-title {
+  letter-spacing: 0.014em;
+  transition: filter 180ms ease;
+}
+
+.holo-card .holo-card-title {
+  color: transparent;
+  background-image: var(--card-title-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 1px 0 var(--card-emboss-shadow))
+    drop-shadow(0 -1px 0 var(--card-emboss-highlight));
+}
+
+.holo-card:hover .holo-card-title {
+  background-image: var(--card-title-gradient-hover);
+}
+
+
+/* Year — cold-stamped digits against the nameplate edge */
+.holo-card-serial {
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 1px;
+  padding: 1px 0 1px 6px;
+  border-left: 1px solid var(--card-hairline-strong);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  color: var(--card-serial-text);
+  text-shadow:
+    0 1px 0 var(--card-emboss-shadow),
+    0 -1px 0 var(--card-emboss-highlight);
+}
+
+.holo-card-rule {
+  position: relative;
+  display: block;
+  height: 1px;
+  margin: 5px 0 4px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--card-hairline-strong) 16%,
+    var(--card-hairline-strong) 84%,
+    transparent 100%
+  );
+}
+
+.holo-card-rule::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--card-corner);
+  box-shadow: 0 0 6px var(--card-seal-glow);
+}
+
+/* Type line — printed taxonomy row (◆ ACTION ◆ ROGUELIKE), not web chips */
+.holo-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: 4px;
+}
+
+.holo-card-typelist {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.holo-card-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--card-typelist-text);
+  text-shadow: 0 1px 0 var(--card-emboss-shadow);
+  transition:
+    color 160ms ease,
+    text-shadow 160ms ease;
+}
+
+.holo-card-type-sep {
+  font-size: 5px;
+  line-height: 1;
+  transform: translateY(-0.5px);
+  opacity: 0.9;
+}
+
+.holo-card-type:hover {
+  color: var(--card-typelist-text-hover);
+  text-shadow:
+    0 0 10px var(--card-seal-glow),
+    0 1px 0 var(--card-emboss-shadow);
+}
+
+/* Verification — minted seal: toothed rim, double ring, stamped label */
+.holo-card-seal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 2px 7px 2px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--card-seal-border);
+  background-image: var(--card-seal-bg);
+  color: var(--card-seal-text);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 var(--card-seal-text-shadow);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 246, 214, 0.3),
+    0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.holo-card-seal::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+  border: 1px dashed var(--card-seal-border);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.holo-card-seal-gem {
+  flex: 0 0 auto;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  transform: rotate(45deg);
+  background: currentColor;
+  box-shadow:
+    0 0 6px currentColor,
+    inset 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
+/* Slow rainbow foil sweep */
+.holo-card-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: linear-gradient(
+    112deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.34) 41%,
+    rgba(255, 132, 235, 0.3) 46%,
+    rgba(120, 214, 255, 0.3) 51%,
+    rgba(255, 246, 165, 0.32) 56%,
+    rgba(150, 255, 200, 0.22) 60%,
+    transparent 70%
+  );
+  background-size: 260% 100%;
+  background-position: 135% 0;
+  mix-blend-mode: screen;
+  opacity: var(--card-sheen-opacity);
+  animation: holo-sheen-sweep 7.5s ease-in-out infinite;
+}
+
+.poster-card:hover .holo-card-sheen {
+  opacity: var(--card-sheen-opacity-hover);
+}
+
+/* Pointer-following specular glare + diffraction tint */
+.holo-card-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(
+      200px circle at var(--glare-x) var(--glare-y),
+      rgba(255, 255, 255, 0.5),
+      var(--card-glare-tint) 34%,
+      rgba(255, 255, 255, 0.06) 52%,
+      transparent 66%
+    ),
+    conic-gradient(
+      from 0deg at var(--glare-x) var(--glare-y),
+      rgba(255, 110, 220, 0.2),
+      rgba(110, 205, 255, 0.2),
+      rgba(150, 255, 195, 0.16),
+      rgba(255, 238, 130, 0.2),
+      rgba(255, 110, 220, 0.2)
+    );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.poster-card:hover .holo-card-glare {
+  opacity: 0.85;
+}
+
+/* Engraved gold corner brackets */
+.holo-card-corners {
+  position: absolute;
+  inset: 6px;
+  z-index: 27;
+  pointer-events: none;
+  border-radius: 8px;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--card-corner), var(--card-corner)),
+    linear-gradient(var(--card-corner), var(--card-corner)),
+    linear-gradient(var(--card-corner), var(--card-corner)),
+    linear-gradient(var(--card-corner), var(--card-corner)),
+    linear-gradient(var(--card-corner), var(--card-corner)),
+    linear-gradient(var(--card-corner), var(--card-corner)),
+    linear-gradient(var(--card-corner), var(--card-corner)),
+    linear-gradient(var(--card-corner), var(--card-corner));
+  background-size:
+    16px 1px,
+    1px 16px,
+    16px 1px,
+    1px 16px,
+    16px 1px,
+    1px 16px,
+    16px 1px,
+    1px 16px;
+  background-position:
+    left top,
+    left top,
+    right top,
+    right top,
+    left bottom,
+    left bottom,
+    right bottom,
+    right bottom;
+  opacity: 0.9;
+}
+
+@keyframes holo-sheen-sweep {
+  0% {
+    background-position: 135% 0;
+  }
+  55%,
+  100% {
+    background-position: -65% 0;
+  }
 }
 
 .poster-stage-blur {
@@ -658,6 +1447,17 @@ body {
   .orbit-ring-spin,
   .brand-logo-link:hover .brand-logo-icon {
     animation: none;
+  }
+  .header-menu-dropdown,
+  .header-menu-chevron {
+    transition: none;
+  }
+  .holo-card-sheen {
+    animation: none;
+  }
+  .poster-card.holo-card,
+  .poster-card.holo-card:hover {
+    transform: none;
   }
   .react-flow__edge-path {
     animation: none !important;

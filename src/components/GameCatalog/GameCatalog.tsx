@@ -1,10 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import {
   filterGames,
   parseCatalogQueryFromSearch,
   type CatalogFacets,
 } from '../../lib/filter-games';
 import { VERIFICATION_BADGE_STYLES, normalizeBasePath } from '../../lib/constants';
+import { CARD_STYLE_STORAGE_KEY, parseCardStylePreference } from '../../lib/preferences';
+import HoloCardTuner from './HoloCardTuner';import type { CardStyle } from '../../lib/preferences';
 import { NODE_STYLE_MAP } from '../../lib/layout-loop-graph';
 import { translateGenre, translatePlatform } from '../../i18n/taxonomy';
 import type {
@@ -33,6 +43,9 @@ export interface CatalogUiLabels {
   hasSignatureOnly: string;
   coreOnly: string;
   noCoverBadge: string;
+  cardStyleLabel: string;
+  cardStyleClassic: string;
+  cardStyleFoil: string;
   catalogStatus: Record<VerificationState, Record<AuthorshipType, { label: string; desc: string }>>;
 }
 
@@ -46,6 +59,54 @@ interface GameCatalogProps {
 
 type FilterKey = 'genre' | 'platform' | 'year';
 type LoopTierKey = 'core' | 'meta' | 'signature' | 'full';
+
+/**
+ * Gold-foil card pointer tracking: writes CSS custom properties directly on the
+ * card element (no React state) so dozens of cards stay cheap to animate.
+ */
+function trackCardPointer(event: ReactPointerEvent<HTMLElement>) {
+  const card = event.currentTarget;
+  const rect = card.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+  card.style.setProperty('--glare-x', `${x.toFixed(1)}px`);
+  card.style.setProperty('--glare-y', `${y.toFixed(1)}px`);
+  card.style.setProperty('--tilt-y', `${(((x / rect.width) - 0.5) * 9).toFixed(2)}deg`);
+  card.style.setProperty('--tilt-x', `${(((y / rect.height) - 0.5) * -9).toFixed(2)}deg`);
+}
+
+function resetCardPointer(event: ReactPointerEvent<HTMLElement>) {
+  const card = event.currentTarget;
+  card.style.setProperty('--tilt-x', '0deg');
+  card.style.setProperty('--tilt-y', '0deg');
+}
+
+function CardStyleIcon({ foil }: { foil: boolean }) {
+  if (foil) {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M11.2 2.8l2.05 4.95 4.95 2.05-4.95 2.05L11.2 16.8 9.15 11.85 4.2 9.8l4.95-2.05L11.2 2.8Z"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M18.3 15.1l.85 2.05 2.05.85-2.05.85-.85 2.05-.85-2.05-2.05-.85 2.05-.85.85-2.05Z"
+          fill="currentColor"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3.6" y="4.6" width="6.8" height="9" rx="1.3" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="13.6" y="4.6" width="6.8" height="9" rx="1.3" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M6.2 17.4h11.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 function FilterResetIcon({ size = 15 }: { size?: number }) {
   return (
@@ -353,7 +414,33 @@ export default function GameCatalog({
   const [failedCovers, setFailedCovers] = useState<Record<string, boolean>>({});
   const [containCovers, setContainCovers] = useState<Record<string, boolean>>({});
   const [urlHydrated, setUrlHydrated] = useState(false);
+  const [cardStyle, setCardStyle] = useState<CardStyle>('foil');
   const filterBarRef = useRef<HTMLDivElement>(null);
+
+  // Read the saved card style before first paint so the initial SSR (foil)
+  // markup never flashes when the user previously chose classic.
+  const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+  useIsomorphicLayoutEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(CARD_STYLE_STORAGE_KEY);
+      if (saved) setCardStyle(parseCardStylePreference(saved));
+    } catch {
+      /* localStorage unavailable — keep default style */
+    }
+    document.documentElement.classList.remove('card-style-pending');
+  }, []);
+
+  function toggleCardStyle() {
+    setCardStyle((prev) => {
+      const next: CardStyle = prev === 'foil' ? 'classic' : 'foil';
+      try {
+        window.localStorage.setItem(CARD_STYLE_STORAGE_KEY, next);
+      } catch {
+        /* ignore persistence failure */
+      }
+      return next;
+    });
+  }
 
   useEffect(() => {
     const initial = parseCatalogQueryFromSearch(window.location.search);
@@ -414,6 +501,8 @@ export default function GameCatalog({
     [facets.years],
   );
 
+  const isFoil = cardStyle === 'foil';
+  const cardStyleText = `${labels.cardStyleLabel}: ${isFoil ? labels.cardStyleFoil : labels.cardStyleClassic}`;
   const activeDropdownCount = [genre, platform, year].filter(Boolean).length;
   const hasActiveFilter = Boolean(search.trim() || genre || platform || year);
   const normalizedBase = normalizeBasePath(baseUrl);
@@ -576,6 +665,31 @@ export default function GameCatalog({
               }}
             />
           </div>
+
+          {/* Card style switch: classic list vs gold-foil trading card */}
+          <button
+            type="button"
+            onClick={toggleCardStyle}
+            aria-pressed={isFoil}
+            aria-label={cardStyleText}
+            title={cardStyleText}
+            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border transition-colors"
+            style={
+              isFoil
+                ? {
+                    borderColor: 'var(--accent-signature-border)',
+                    backgroundColor: 'var(--accent-signature-soft)',
+                    color: 'var(--accent-gold)',
+                  }
+                : {
+                    borderColor: 'var(--border-subtle)',
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-secondary)',
+                  }
+            }
+          >
+            <CardStyleIcon foil={isFoil} />
+          </button>
 
           {/* Mobile 1-row filter toggle */}
           <button
@@ -897,7 +1011,13 @@ export default function GameCatalog({
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
+          <div
+            className={`grid gap-3 sm:gap-4 ${
+              isFoil
+                ? 'holo-card-grid'
+                : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'
+            }`}
+          >
             {filtered.map((game) => {
               const href = `${normalizedBase}${locale}/games/${game.id}/`;
               const badge = VERIFICATION_BADGE_STYLES[game.verification];
@@ -914,144 +1034,269 @@ export default function GameCatalog({
               const showCover = Boolean(game.cover && !failedCovers[game.id]);
               const useContain = Boolean(containCovers[game.id]);
               const tierInfo = getLoopTierInfo(game, labels);
+              const foilTone =
+                tierInfo.dots >= 3 ? 'gold' : tierInfo.dots === 2 ? 'violet' : 'azure';
+              const cardBackdropStyle =
+                isFoil && showCover
+                  ? ({ '--card-cover': `url("${game.cover}")` } as CSSProperties)
+                  : undefined;
 
               return (
                 <article
                   key={game.id}
-                  className="poster-card group relative flex cursor-pointer flex-col overflow-hidden rounded-[14px] border"
-                  style={{
-                    borderColor: 'var(--border-subtle)',
-                    backgroundColor: 'var(--bg-surface)',
-                  }}
+                  data-holo-tone={isFoil ? foilTone : undefined}
+                  className={`poster-card group relative flex cursor-pointer flex-col overflow-hidden ${
+                    isFoil ? 'holo-card rounded-[15px]' : 'rounded-[14px] border'
+                  }`}
+                  style={
+                    isFoil
+                      ? undefined
+                      : {
+                          borderColor: 'var(--border-subtle)',
+                          backgroundColor: 'var(--bg-surface)',
+                        }
+                  }
+                  onPointerMove={isFoil ? trackCardPointer : undefined}
+                  onPointerLeave={isFoil ? resetCardPointer : undefined}
                 >
-                  {/* Unified seamless blur stage behind both 2:3 artwork and centered loop tier strip */}
                   <div
-                    className="relative isolate overflow-hidden border-b"
-                    style={{
-                      backgroundColor: showCover ? 'var(--poster-stage-bg)' : 'var(--bg-subtle)',
-                      borderColor: 'var(--border-subtle)',
-                    }}
+                    className={`relative flex flex-1 flex-col overflow-hidden rounded-[13px] ${
+                      isFoil ? 'holo-card-body' : ''
+                    }`}
+                    style={cardBackdropStyle}
                   >
-                    {showCover && (
-                      <div
-                        className="poster-stage-blur"
-                        style={{ backgroundImage: `url("${game.cover}")` }}
-                        aria-hidden="true"
-                      />
+                    {/* One continuous blurred cover behind artwork, loop tier strip and caption */}
+                    {isFoil && showCover && (
+                      <>
+                        <div className="holo-card-blur" aria-hidden="true" />
+                        <div className="holo-card-scrim" aria-hidden="true" />
+                      </>
                     )}
 
-                    <div className="relative z-10 flex aspect-[2/3] items-center justify-center overflow-hidden">
-                      {showCover ? (
-                        <img
-                          ref={(node) => inspectCoverRatio(game.id, node)}
-                          src={game.cover!}
-                          alt={game.title}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          onLoad={(e) => inspectCoverRatio(game.id, e.currentTarget)}
-                          onError={() =>
-                            setFailedCovers((prev) =>
-                              prev[game.id] ? prev : { ...prev, [game.id]: true },
-                            )
-                          }
-                          className={`block h-full w-full transition-transform duration-300 group-hover:scale-[1.03] ${
-                            useContain ? 'object-contain' : 'object-cover'
-                          }`}
+                    {/* Cover stage + centered loop tier strip */}
+                    <div
+                      className={`relative isolate overflow-hidden ${isFoil ? '' : 'border-b'}`}
+                      style={{
+                        backgroundColor: isFoil
+                          ? 'transparent'
+                          : showCover
+                            ? 'var(--poster-stage-bg)'
+                            : 'var(--bg-subtle)',
+                        borderColor: isFoil ? undefined : 'var(--border-subtle)',
+                      }}
+                    >
+                      {showCover && !isFoil && (
+                        <div
+                          className="poster-stage-blur"
+                          style={{ backgroundImage: `url("${game.cover}")` }}
+                          aria-hidden="true"
                         />
-                      ) : (
-                        <div className="blueprint-grid flex h-full w-full flex-col items-center justify-center gap-2 p-4">
-                          <span
-                            className="font-mono-meta text-[9px] uppercase tracking-widest"
-                            style={{ color: 'var(--accent-primary)' }}
-                          >
-                            {labels.noCoverBadge}
-                          </span>
-                          <MiniOrbitalPreview
-                            coreTypes={coreTypes}
-                            signatureTypes={signatureTypes}
-                            metaTypes={metaTypes}
+                      )}
+
+                      <div
+                        className={`relative z-10 flex items-center justify-center overflow-hidden ${
+                          isFoil
+                            ? 'holo-card-stage'
+                            : 'aspect-[2/3]'
+                        }`}
+                      >
+                        {showCover ? (
+                          <img
+                            ref={(node) => inspectCoverRatio(game.id, node)}
+                            src={game.cover!}
+                            alt={game.title}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            onLoad={(e) => inspectCoverRatio(game.id, e.currentTarget)}
+                            onError={() =>
+                              setFailedCovers((prev) =>
+                                prev[game.id] ? prev : { ...prev, [game.id]: true },
+                              )
+                            }
+                            className={
+                              isFoil
+                                ? 'holo-card-art block h-auto max-h-full w-auto max-w-full object-contain transition-transform duration-300'
+                                : `block h-full w-full transition-transform duration-300 group-hover:scale-[1.03] ${
+                                    useContain ? 'object-contain' : 'object-cover'
+                                  }`
+                            }
                           />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="relative z-10 flex items-center justify-center px-2 py-1.5 sm:px-2.5">
-                      <span
-                        data-tier={tierInfo.tier}
-                        className="poster-tier-badge inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono-meta text-[10px] font-semibold tracking-[0.01em]"
-                      >
-                        <span className="inline-flex items-center gap-0.5" aria-hidden="true">
-                          {Array.from({ length: tierInfo.dots }).map((_, idx) => (
+                        ) : (
+                          <div className="blueprint-grid flex h-full w-full flex-col items-center justify-center gap-2 p-4">
                             <span
-                              key={idx}
-                              className="inline-block h-1 w-1 rounded-full bg-current"
-                            />
-                          ))}
-                        </span>
-                        <span>{tierInfo.label}</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Clean text body below unified stage */}
-                  <div className="flex flex-1 flex-col p-2.5 sm:px-3 sm:pb-3 sm:pt-2.5">
-                    <div className="flex items-baseline justify-between gap-1.5">
-                      <h2
-                        className="font-display line-clamp-2 min-w-0 flex-1 text-[13px] font-bold leading-snug sm:text-[14px]"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        <a
-                          href={href}
-                          className="no-underline after:absolute after:inset-0 after:z-10 focus:outline-none"
-                          style={{ color: 'inherit' }}
-                        >
-                          {game.title}
-                        </a>
-                      </h2>
-                      {game.releaseYear && (
-                        <span
-                          className="shrink-0 font-mono-meta text-[10.5px] font-medium"
-                          style={{ color: 'var(--text-muted)' }}
-                        >
-                          {game.releaseYear}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-1 pt-2">
-                      <div className="relative z-20 flex flex-wrap gap-1">
-                        {game.genres.slice(0, 2).map((g) => {
-                          const label = translateGenre(g, locale);
-                          return (
-                            <button
-                              key={g}
-                              type="button"
-                              onClick={() => applyQuickSearch(label)}
-                              className="cursor-pointer rounded-[5px] border px-1.5 py-0.5 text-[10.5px] leading-tight transition-opacity hover:opacity-80"
-                              style={{
-                                borderColor: 'var(--border-subtle)',
-                                backgroundColor: 'var(--bg-elevated)',
-                                color: 'var(--text-secondary)',
-                              }}
+                              className="font-mono-meta text-[9px] uppercase tracking-widest"
+                              style={{ color: 'var(--accent-primary)' }}
                             >
-                              {label}
-                            </button>
-                          );
-                        })}
+                              {labels.noCoverBadge}
+                            </span>
+                            <MiniOrbitalPreview
+                              coreTypes={coreTypes}
+                              signatureTypes={signatureTypes}
+                              metaTypes={metaTypes}
+                            />
+                          </div>
+                        )}
+
+                        {isFoil && (
+                          <span
+                            data-tier={tierInfo.tier}
+                            className="holo-card-tier poster-tier-badge inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono-meta text-[10px] font-semibold tracking-[0.01em]"
+                          >
+                            <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+                              {Array.from({ length: tierInfo.dots }).map((_, idx) => (
+                                <span
+                                  key={idx}
+                                  className="inline-block h-1 w-1 rounded-full bg-current"
+                                />
+                              ))}
+                            </span>
+                            <span>{tierInfo.label}</span>
+                          </span>
+                        )}
                       </div>
 
-                      <span
-                        className="relative z-20 inline-flex items-center gap-1 whitespace-nowrap font-mono-meta text-[10px] font-medium"
-                        style={{ color: badge.text }}
-                        title={statusTitle}
-                      >
+                      {!isFoil && (
+                      <div className="relative z-10 flex items-center justify-center px-2 py-1.5 sm:px-2.5">
                         <span
-                          className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
-                          style={{ backgroundColor: badge.dot }}
-                        />
-                        {statusCopy.label}
-                      </span>
+                          data-tier={tierInfo.tier}
+                          className="poster-tier-badge inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono-meta text-[10px] font-semibold tracking-[0.01em]"
+                        >
+                          <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+                            {Array.from({ length: tierInfo.dots }).map((_, idx) => (
+                              <span
+                                key={idx}
+                                className="inline-block h-1 w-1 rounded-full bg-current"
+                              />
+                            ))}
+                          </span>
+                          <span>{tierInfo.label}</span>
+                        </span>
+                      </div>
+                      )}
                     </div>
+
+                    {/* Foil footer: engraved nameplate on the blurred cover */}
+                    {isFoil ? (
+                      <div className="holo-card-text">
+                        <div className="holo-card-nameplate">
+                          <div className="flex items-baseline justify-between gap-1.5">
+                            <h2 className="holo-card-title font-display line-clamp-2 min-w-0 flex-1 text-[13px] font-bold leading-snug sm:text-[14px]">
+                              <a
+                                href={href}
+                                className="no-underline after:absolute after:inset-0 after:z-10 focus:outline-none"
+                                style={{ color: 'inherit' }}
+                              >
+                                {game.title}
+                              </a>
+                            </h2>
+                            {game.releaseYear && (
+                              <span className="holo-card-serial">{game.releaseYear}</span>
+                            )}
+                          </div>
+
+                          <span className="holo-card-rule" aria-hidden="true" />
+
+                          <div className="holo-card-foot">
+                            <div className="holo-card-typelist relative z-20">
+                              {game.genres.slice(0, 2).map((g) => {
+                                const label = translateGenre(g, locale);
+                                return (
+                                  <button
+                                    key={g}
+                                    type="button"
+                                    onClick={() => applyQuickSearch(label)}
+                                    className="holo-card-type"
+                                  >
+                                    <span className="holo-card-type-sep" aria-hidden="true">
+                                      ◆
+                                    </span>
+                                    <span>{label}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            <span
+                              className="holo-card-seal relative z-20"
+                              title={statusTitle}
+                            >
+                              <span
+                                className="holo-card-seal-gem"
+                                style={{ color: badge.dot }}
+                                aria-hidden="true"
+                              />
+                              {statusCopy.label}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      /* Classic text body below unified stage */
+                      <div className="flex flex-1 flex-col p-2.5 sm:px-3 sm:pb-3 sm:pt-2.5">
+                        <div className="flex items-baseline justify-between gap-1.5">
+                          <h2 className="font-display line-clamp-2 min-w-0 flex-1 text-[13px] font-bold leading-snug sm:text-[14px]">
+                            <a
+                              href={href}
+                              className="no-underline after:absolute after:inset-0 after:z-10 focus:outline-none"
+                              style={{ color: 'inherit' }}
+                            >
+                              {game.title}
+                            </a>
+                          </h2>
+                          {game.releaseYear && (
+                            <span
+                              className="shrink-0 font-mono-meta text-[10.5px] font-medium"
+                              style={{ color: 'var(--text-muted)' }}
+                            >
+                              {game.releaseYear}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="mt-auto flex flex-wrap items-center justify-between gap-1 pt-2">
+                          <div className="relative z-20 flex flex-wrap gap-1">
+                            {game.genres.slice(0, 2).map((g) => {
+                              const label = translateGenre(g, locale);
+                              return (
+                                <button
+                                  key={g}
+                                  type="button"
+                                  onClick={() => applyQuickSearch(label)}
+                                  className="cursor-pointer rounded-[5px] border px-1.5 py-0.5 text-[10.5px] leading-tight transition-opacity hover:opacity-80"
+                                  style={{
+                                    borderColor: 'var(--border-subtle)',
+                                    backgroundColor: 'var(--bg-elevated)',
+                                    color: 'var(--text-secondary)',
+                                  }}
+                                >
+                                  {label}
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          <span
+                            className="relative z-20 inline-flex items-center gap-1 whitespace-nowrap font-mono-meta text-[10px] font-medium"
+                            style={{ color: badge.text }}
+                            title={statusTitle}
+                          >
+                            <span
+                              className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
+                              style={{ backgroundColor: badge.dot }}
+                            />
+                            {statusCopy.label}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {isFoil && (
+                      <>
+                        <span className="holo-card-sheen" aria-hidden="true" />
+                        <span className="holo-card-glare" aria-hidden="true" />
+                        <span className="holo-card-corners" aria-hidden="true" />
+                      </>
+                    )}
                   </div>
                 </article>
               );
@@ -1059,6 +1304,9 @@ export default function GameCatalog({
           </div>
         )}
       </div>
+
+      {/* Dev-only live tuner for the foil card geometry */}
+      {import.meta.env.DEV && <HoloCardTuner />}
 
       {/* Bottom-right floating minimalist gamepad counter */}
       <div className="pointer-events-none sticky bottom-4 z-20 mt-7 flex justify-end">

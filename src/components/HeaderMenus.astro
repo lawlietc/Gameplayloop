@@ -1,0 +1,570 @@
+---
+import type { SupportedLocale } from '../lib/types';
+
+interface Props {
+  locale: SupportedLocale;
+  zhHref: string;
+  enHref: string;
+  labels: {
+    themeAuto: string;
+    themeDark: string;
+    themeLight: string;
+    themeMenuAria: string;
+    localeAuto: string;
+    localeEn: string;
+    localeZh: string;
+    localeMenuAria: string;
+  };
+}
+
+const { locale, zhHref, enHref, labels } = Astro.props;
+---
+
+<div class="header-menus flex items-center gap-2 sm:gap-2.5">
+  <!-- Theme selector dropdown -->
+  <div
+    class="header-menu relative"
+    data-header-menu="theme"
+    data-label-auto={labels.themeAuto}
+    data-label-dark={labels.themeDark}
+    data-label-light={labels.themeLight}
+  >
+    <button
+      id="theme-menu-trigger"
+      type="button"
+      class="header-menu-trigger inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono-meta text-xs font-medium transition-colors"
+      aria-label={labels.themeMenuAria}
+      aria-haspopup="menu"
+      aria-expanded="false"
+      aria-controls="theme-menu-panel"
+    >
+      <!-- Auto / System icon -->
+      <svg
+        class="theme-trigger-icon theme-trigger-icon-auto shrink-0"
+        width="13"
+        height="13"
+        viewBox="0 0 16 16"
+        fill="none"
+        aria-hidden="true"
+      >
+        <rect x="2" y="2.5" width="12" height="8.5" rx="1.5" stroke="currentColor" stroke-width="1.35" />
+        <path d="M5.5 13.5H10.5M8 11V13.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+      </svg>
+      <!-- Dark / Moon icon -->
+      <svg
+        class="theme-trigger-icon theme-trigger-icon-dark shrink-0"
+        width="13"
+        height="13"
+        viewBox="0 0 16 16"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8a5.5 5.5 0 1 0 7.4 7.4Z"
+          stroke="currentColor"
+          stroke-width="1.4"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <!-- Light / Sun icon -->
+      <svg
+        class="theme-trigger-icon theme-trigger-icon-light shrink-0"
+        width="13"
+        height="13"
+        viewBox="0 0 16 16"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle cx="8" cy="8" r="2.8" stroke="currentColor" stroke-width="1.4" />
+        <path
+          d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5M3.4 3.4L4.5 4.5M11.5 11.5L12.6 12.6M12.6 3.4L11.5 4.5M4.5 11.5L3.4 12.6"
+          stroke="currentColor"
+          stroke-width="1.35"
+          stroke-linecap="round"
+        />
+      </svg>
+      <span class="header-menu-trigger-label hidden sm:inline" data-theme-current-label>{labels.themeAuto}</span>
+      <svg
+        class="header-menu-chevron shrink-0 opacity-70"
+        width="11"
+        height="11"
+        viewBox="0 0 16 16"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path d="M4.25 6.25L8 10L11.75 6.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+
+    <div class="header-menu-dropdown" role="presentation">
+      <div
+        id="theme-menu-panel"
+        class="header-menu-panel rounded-lg border p-1"
+        role="menu"
+        aria-labelledby="theme-menu-trigger"
+      >
+        <button
+          type="button"
+          role="menuitemradio"
+          aria-checked="true"
+          data-theme-option="auto"
+          class="header-menu-item flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left font-mono-meta text-xs font-medium transition-colors"
+        >
+          <span class="inline-flex items-center gap-2">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="2" y="2.5" width="12" height="8.5" rx="1.5" stroke="currentColor" stroke-width="1.35" />
+              <path d="M5.5 13.5H10.5M8 11V13.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+            </svg>
+            <span>{labels.themeAuto}</span>
+          </span>
+          <svg class="header-menu-check shrink-0" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          role="menuitemradio"
+          aria-checked="false"
+          data-theme-option="dark"
+          class="header-menu-item flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left font-mono-meta text-xs font-medium transition-colors"
+        >
+          <span class="inline-flex items-center gap-2">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8a5.5 5.5 0 1 0 7.4 7.4Z"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>{labels.themeDark}</span>
+          </span>
+          <svg class="header-menu-check shrink-0" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          role="menuitemradio"
+          aria-checked="false"
+          data-theme-option="light"
+          class="header-menu-item flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left font-mono-meta text-xs font-medium transition-colors"
+        >
+          <span class="inline-flex items-center gap-2">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="2.8" stroke="currentColor" stroke-width="1.4" />
+              <path
+                d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5M3.4 3.4L4.5 4.5M11.5 11.5L12.6 12.6M12.6 3.4L11.5 4.5M4.5 11.5L3.4 12.6"
+                stroke="currentColor"
+                stroke-width="1.35"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span>{labels.themeLight}</span>
+          </span>
+          <svg class="header-menu-check shrink-0" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Language selector dropdown -->
+  <div
+    class="header-menu relative"
+    data-header-menu="locale"
+    data-current-locale={locale}
+    data-href-zh={zhHref}
+    data-href-en={enHref}
+    data-label-auto={labels.localeAuto}
+    data-label-en={labels.localeEn}
+    data-label-zh={labels.localeZh}
+  >
+    <button
+      id="locale-menu-trigger"
+      type="button"
+      class="header-menu-trigger inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono-meta text-xs font-medium transition-colors"
+      aria-label={labels.localeMenuAria}
+      aria-haspopup="menu"
+      aria-expanded="false"
+      aria-controls="locale-menu-panel"
+    >
+      <svg class="shrink-0" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.25" />
+        <ellipse cx="8" cy="8" rx="3" ry="6.5" stroke="currentColor" stroke-width="1.25" />
+        <line x1="1.75" y1="8" x2="14.25" y2="8" stroke="currentColor" stroke-width="1.25" />
+      </svg>
+      <span class="header-menu-trigger-label hidden sm:inline" data-locale-current-label>{labels.localeAuto}</span>
+      <svg
+        class="header-menu-chevron shrink-0 opacity-70"
+        width="11"
+        height="11"
+        viewBox="0 0 16 16"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path d="M4.25 6.25L8 10L11.75 6.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+
+    <div class="header-menu-dropdown" role="presentation">
+      <div
+        id="locale-menu-panel"
+        class="header-menu-panel rounded-lg border p-1"
+        role="menu"
+        aria-labelledby="locale-menu-trigger"
+      >
+        <button
+          type="button"
+          role="menuitemradio"
+          aria-checked="true"
+          data-locale-option="auto"
+          class="header-menu-item flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left font-mono-meta text-xs font-medium transition-colors"
+        >
+          <span>{labels.localeAuto}</span>
+          <svg class="header-menu-check shrink-0" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          role="menuitemradio"
+          aria-checked="false"
+          data-locale-option="en"
+          class="header-menu-item flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left font-mono-meta text-xs font-medium transition-colors"
+        >
+          <span lang="en">{labels.localeEn}</span>
+          <svg class="header-menu-check shrink-0" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          role="menuitemradio"
+          aria-checked="false"
+          data-locale-option="zh"
+          class="header-menu-item flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left font-mono-meta text-xs font-medium transition-colors"
+        >
+          <span lang="zh-CN">{labels.localeZh}</span>
+          <svg class="header-menu-check shrink-0" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import {
+    LOCALE_STORAGE_KEY,
+    THEME_STORAGE_KEY,
+    parseLocalePreference,
+    parseThemePreference,
+    resolveDisplayedLocalePref,
+    resolveLocale,
+    resolveTheme,
+    type LocalePreference,
+    type ThemePreference,
+  } from '../lib/preferences';
+  import type { SupportedLocale } from '../lib/types';
+
+  type OpenReason = 'hover' | 'click' | null;
+
+  interface MenuController {
+    root: HTMLElement;
+    trigger: HTMLButtonElement;
+    items: HTMLButtonElement[];
+    close: (restoreFocus?: boolean) => void;
+    isOpen: () => boolean;
+  }
+
+  function safeStorageGet(key: string): string | null {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key: string, value: string): void {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch {
+      // Ignore storage errors (private mode, blocked storage)
+    }
+  }
+
+  function getBrowserLanguages(): string[] {
+    if (navigator.languages && navigator.languages.length > 0) {
+      return Array.from(navigator.languages);
+    }
+    return navigator.language ? [navigator.language] : [];
+  }
+
+  function initHeaderMenus(): void {
+    const menuRoots = Array.from(document.querySelectorAll<HTMLElement>('[data-header-menu]'));
+    if (menuRoots.length === 0) return;
+
+    const supportsHover =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    const controllers: MenuController[] = [];
+
+    function closeAllExcept(exceptRoot?: HTMLElement): void {
+      for (const ctrl of controllers) {
+        if (ctrl.root !== exceptRoot) {
+          ctrl.close(false);
+        }
+      }
+    }
+
+    for (const root of menuRoots) {
+      const trigger = root.querySelector<HTMLButtonElement>('.header-menu-trigger');
+      const items = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'));
+      if (!trigger) continue;
+
+      let openReason: OpenReason = null;
+      let closeTimer: number | undefined;
+
+      function clearCloseTimer(): void {
+        if (closeTimer !== undefined) {
+          window.clearTimeout(closeTimer);
+          closeTimer = undefined;
+        }
+      }
+
+      function setExpanded(nextOpen: boolean, reason: OpenReason): void {
+        clearCloseTimer();
+        openReason = nextOpen ? reason : null;
+        root.dataset.open = nextOpen ? 'true' : 'false';
+        trigger?.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      }
+
+      const controller: MenuController = {
+        root,
+        trigger,
+        items,
+        isOpen: () => openReason !== null,
+        close: (restoreFocus = false) => {
+          const wasOpen = openReason !== null;
+          setExpanded(false, null);
+          if (restoreFocus && wasOpen) {
+            trigger.focus();
+          }
+        },
+      };
+      controllers.push(controller);
+
+      trigger.addEventListener('click', (event) => {
+        event.stopPropagation();
+        if (openReason === null) {
+          closeAllExcept(root);
+          setExpanded(true, 'click');
+        } else if (openReason === 'hover') {
+          // Promote hover-opened menu to pinned click state instead of flickering closed
+          setExpanded(true, 'click');
+        } else {
+          setExpanded(false, null);
+        }
+      });
+
+      trigger.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          closeAllExcept(root);
+          setExpanded(true, 'click');
+          const target = event.key === 'ArrowDown' ? items[0] : items[items.length - 1];
+          target?.focus();
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          controller.close(true);
+        }
+      });
+
+      root.addEventListener('keydown', (event) => {
+        const activeIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+        if (activeIndex === -1) return;
+
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          items[(activeIndex + 1) % items.length]?.focus();
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          items[(activeIndex - 1 + items.length) % items.length]?.focus();
+        } else if (event.key === 'Home') {
+          event.preventDefault();
+          items[0]?.focus();
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          items[items.length - 1]?.focus();
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          controller.close(true);
+        } else if (event.key === 'Tab') {
+          controller.close(false);
+        }
+      });
+
+      if (supportsHover) {
+        root.addEventListener('pointerenter', (event) => {
+          if (event.pointerType !== 'mouse') return;
+          clearCloseTimer();
+          closeAllExcept(root);
+          if (openReason === null) {
+            setExpanded(true, 'hover');
+          }
+        });
+
+        root.addEventListener('pointerleave', (event) => {
+          if (event.pointerType !== 'mouse') return;
+          if (openReason !== 'hover') return;
+          clearCloseTimer();
+          closeTimer = window.setTimeout(() => {
+            if (openReason === 'hover') {
+              setExpanded(false, null);
+            }
+          }, 120);
+        });
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      for (const ctrl of controllers) {
+        if (!ctrl.root.contains(target)) {
+          ctrl.close(false);
+        }
+      }
+    });
+
+    // --- Theme menu state ---
+    const themeMenuRoot = document.querySelector<HTMLElement>('[data-header-menu="theme"]');
+    const colorSchemeMedia =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-color-scheme: light)')
+        : null;
+
+    function getThemeLabel(root: HTMLElement, pref: ThemePreference): string {
+      if (pref === 'dark') return root.dataset.labelDark ?? 'Dark';
+      if (pref === 'light') return root.dataset.labelLight ?? 'Light';
+      return root.dataset.labelAuto ?? 'Auto';
+    }
+
+    function applyThemePreference(pref: ThemePreference, persist = false): void {
+      if (persist) {
+        safeStorageSet(THEME_STORAGE_KEY, pref);
+      }
+      const prefersLight = Boolean(colorSchemeMedia?.matches);
+      const effectiveTheme = resolveTheme(pref, prefersLight);
+      const html = document.documentElement;
+      html.setAttribute('data-theme', effectiveTheme);
+      html.setAttribute('data-theme-pref', pref);
+
+      if (!themeMenuRoot) return;
+      const labelEl = themeMenuRoot.querySelector<HTMLElement>('[data-theme-current-label]');
+      if (labelEl) {
+        labelEl.textContent = getThemeLabel(themeMenuRoot, pref);
+      }
+      const options = themeMenuRoot.querySelectorAll<HTMLButtonElement>('[data-theme-option]');
+      for (const opt of options) {
+        const isSelected = opt.dataset.themeOption === pref;
+        opt.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+        opt.dataset.active = isSelected ? 'true' : 'false';
+      }
+    }
+
+    if (themeMenuRoot) {
+      applyThemePreference(parseThemePreference(safeStorageGet(THEME_STORAGE_KEY)), false);
+      const options = themeMenuRoot.querySelectorAll<HTMLButtonElement>('[data-theme-option]');
+      for (const opt of options) {
+        opt.addEventListener('click', () => {
+          const nextPref = parseThemePreference(opt.dataset.themeOption);
+          applyThemePreference(nextPref, true);
+          const ctrl = controllers.find((c) => c.root === themeMenuRoot);
+          ctrl?.close(false);
+        });
+      }
+    }
+
+    const handleSystemThemeChange = () => {
+      const currentPref = parseThemePreference(safeStorageGet(THEME_STORAGE_KEY));
+      if (currentPref === 'auto') {
+        applyThemePreference('auto', false);
+      }
+    };
+    if (colorSchemeMedia && typeof colorSchemeMedia.addEventListener === 'function') {
+      colorSchemeMedia.addEventListener('change', handleSystemThemeChange);
+    }
+
+    // --- Locale menu state ---
+    const localeMenuRoot = document.querySelector<HTMLElement>('[data-header-menu="locale"]');
+
+    function getLocaleLabel(root: HTMLElement, pref: LocalePreference): string {
+      if (pref === 'en') return root.dataset.labelEn ?? 'English';
+      if (pref === 'zh') return root.dataset.labelZh ?? '简体中文';
+      return root.dataset.labelAuto ?? 'Auto';
+    }
+
+    function syncLocaleMenu(pref: LocalePreference): void {
+      if (!localeMenuRoot) return;
+      const currentLocale = (localeMenuRoot.dataset.currentLocale === 'zh' ? 'zh' : 'en') as SupportedLocale;
+      const displayed = resolveDisplayedLocalePref(pref, currentLocale);
+      document.documentElement.setAttribute('data-locale-pref', displayed);
+
+      const labelEl = localeMenuRoot.querySelector<HTMLElement>('[data-locale-current-label]');
+      if (labelEl) {
+        labelEl.textContent = getLocaleLabel(localeMenuRoot, displayed);
+      }
+      const options = localeMenuRoot.querySelectorAll<HTMLButtonElement>('[data-locale-option]');
+      for (const opt of options) {
+        const isSelected = opt.dataset.localeOption === displayed;
+        opt.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+        opt.dataset.active = isSelected ? 'true' : 'false';
+      }
+    }
+
+    if (localeMenuRoot) {
+      const currentLocale = (localeMenuRoot.dataset.currentLocale === 'zh' ? 'zh' : 'en') as SupportedLocale;
+      syncLocaleMenu(parseLocalePreference(safeStorageGet(LOCALE_STORAGE_KEY)));
+
+      const options = localeMenuRoot.querySelectorAll<HTMLButtonElement>('[data-locale-option]');
+      for (const opt of options) {
+        opt.addEventListener('click', () => {
+          const nextPref = parseLocalePreference(opt.dataset.localeOption);
+          safeStorageSet(LOCALE_STORAGE_KEY, nextPref);
+          const targetLocale = resolveLocale(nextPref, getBrowserLanguages());
+          if (targetLocale !== currentLocale) {
+            const baseHref =
+              targetLocale === 'zh' ? localeMenuRoot.dataset.hrefZh : localeMenuRoot.dataset.hrefEn;
+            if (baseHref) {
+              window.location.href = `${baseHref}${window.location.search}${window.location.hash}`;
+              return;
+            }
+          }
+          syncLocaleMenu(nextPref);
+          const ctrl = controllers.find((c) => c.root === localeMenuRoot);
+          ctrl?.close(false);
+        });
+      }
+    }
+
+    window.addEventListener('storage', (event) => {
+      if (event.key === THEME_STORAGE_KEY || event.key === null) {
+        applyThemePreference(parseThemePreference(safeStorageGet(THEME_STORAGE_KEY)), false);
+      }
+      if (event.key === LOCALE_STORAGE_KEY || event.key === null) {
+        syncLocaleMenu(parseLocalePreference(safeStorageGet(LOCALE_STORAGE_KEY)));
+      }
+    });
+  }
+
+  initHeaderMenus();
+</script>
