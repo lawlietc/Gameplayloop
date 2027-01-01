@@ -12,10 +12,14 @@ export interface UiDictionary {
   navCatalog: string;
   heroEyebrow: string;
   heroTitle: string;
-  switchLocaleLabel: string;
+  localeAutoLabel: string;
+  localeEnLabel: string;
+  localeZhLabel: string;
+  localeMenuAria: string;
+  themeAutoLabel: string;
   themeDarkLabel: string;
   themeLightLabel: string;
-  themeToggleAria: string;
+  themeMenuAria: string;
   viewLoopLabel: string;
   viewFlowLabel: string;
   canvasDragEnable: string;
@@ -77,5 +81,8 @@ export interface UiDictionary {
   provenanceOpenSourcePr: string;
   sourceTypes: Record<SourceType, string>;
   noCoverBadge: string;
+  cardStyleLabel: string;
+  cardStyleClassic: string;
+  cardStyleFoil: string;
   footerNote: string;
 }
