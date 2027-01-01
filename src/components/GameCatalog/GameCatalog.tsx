@@ -1183,7 +1183,7 @@ export default function GameCatalog({
                             <h2 className="holo-card-title font-display line-clamp-2 min-w-0 flex-1 text-[13px] font-bold leading-snug sm:text-[14px]">
                               <a
                                 href={href}
-                                className="no-underline after:absolute after:inset-0 after:z-10 focus:outline-none"
+                                className="no-underline focus:outline-none"
                                 style={{ color: 'inherit' }}
                               >
                                 {game.title}
@@ -1298,6 +1298,16 @@ export default function GameCatalog({
                       </>
                     )}
                   </div>
+
+                  {/* Full-card click target for the foil layout (covers cover + meta) */}
+                  {isFoil && (
+                    <a
+                      href={href}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="absolute inset-0 z-10 rounded-[15px] focus:outline-none"
+                    />
+                  )}
                 </article>
               );
             })}
